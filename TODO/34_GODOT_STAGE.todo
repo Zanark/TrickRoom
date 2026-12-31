@@ -1,0 +1,48 @@
+# Godot motion-capture stage
+
+Status: DONE
+Milestone: M5 Independent filming angles over one tracked performance
+Dependencies: 20_CORE_MOTION_UPGRADE.todo
+
+## Purpose
+Use the installed Godot Standard engine to film a rig driven by TrickRoom. The performer
+can face away from the virtual camera. Do not require a second sensor or Unity.
+
+## Tasks
+- [x] Recover the intended camera separation and review the 4.5 engine/recording contracts.
+- [x] Bind a real skinned character and facial controls without sending images or geometry.
+- [x] Provide a visible room, two editable angles, free movement and a clean capture mode.
+- [x] Launch Studio and the stage together with camera-free demo input.
+- [x] Exercise real engine rendering, loss and controls and document the owner test.
+
+## Acceptance criteria
+- [x] One command animates an actual GLB. The same Studio can switch to camera or replay.
+- [x] The viewpoint never controls the actor's bones or gaze. Switching shots preserves framing.
+- [x] Missing regions, expression loss, stale data and connection loss cannot replay old motion.
+- [x] No source pixels or automatic recording. Keep existing Unity behavior and original files.
+
+## Completion evidence
+- Local prototype: Start-Godot.cmd, godot\stage.tscn, docs\21-godot-stage.md and
+  docs\evidence\godot-stage-validation.json. No Unity install, second tracker or port entry.
+- 105 focused Python tests, Ruff check/format and unchanged Unity wire fixtures. Godot 4.5.1
+  OpenGL accepted 94 snapshots on the bundled rig and 110 on the larger supplied character.
+  Native controls, rear-view orientation under incoming poses, face morph pixel changes,
+  partial mask, stale/reacquisition, disconnect and actual public-fixture replay passed.
+- The actual CMD launcher opened two responsive windows from another directory. Closing
+  either window in separate trials ended the pair. No physical input, OBS recording, FPS
+  target, human approval, generic avatar import or export-contract change is implied.
+- Local execution only. No configured GitHub Project or adoption mapping was found;
+  no issue, Project, commit, publication or retroactive migration is claimed.
+- Handbook 85 pages, chapter 24 stage lesson, 185 resolved citations, offline reader;
+  separate native-checked six-page camera diary. See docs\book\README.md and JOURNAL.md.
+
+## Completion log
+- 2026-12-31 20:55 +05:30 - Selected the shared Godot 4.5.1 Standard installation, not .NET.
+  Reuse the existing pre-skinning pose boundary and keep the physical input explicitly opt-in.
+- 2026-12-31 21:14 +05:30 - The first graphical face-only capture was the empty set despite
+  an eligible sender. Added draw-time checks and a sustained fresh-pose comparison. This
+  supersedes an initial harness parse error and the single-frame assumption, not stale expiry.
+- 2026-12-31 21:32 +05:30 - Confirmed both rigs, camera independence, paired shutdown and
+  no default Godot log in fresh profiles after disabling the separate desktop override.
+- 2026-12-31 21:46 +05:30 - Preserved the old handbook, reviewed the new spread and all
+  camera diary pages. The two artifacts answer different questions, not camera qualification.

@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <NuGetAudit>false</NuGetAudit>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="PoseClientLifecycleTests.cs" />
+    <Compile Include="..\Packages\com.trickroom.posebridge\Runtime\Core\*.cs" Link="Core\%(Filename)%(Extension)" />
+    <None Include="synthetic-pose.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\Packages\com.trickroom.posebridge\Runtime\Resources\TrickRoomSampleRig.json"
+          Link="TrickRoomSampleRig.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

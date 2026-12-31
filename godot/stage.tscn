@@ -1,0 +1,326 @@
+[gd_scene load_steps=18 format=3]
+
+[ext_resource type="Script" path="res://stage.gd" id="1"]
+[ext_resource type="Script" path="res://actor.gd" id="2"]
+[ext_resource type="Script" path="res://cameras.gd" id="3"]
+[ext_resource type="Shader" path="res://floor.gdshader" id="4"]
+[ext_resource type="Script" path="res://recording_bar.gd" id="5"]
+
+[sub_resource type="Environment" id="Studio"]
+background_mode = 1
+background_color = Color(0.021, 0.052, 0.073, 1)
+ambient_light_source = 3
+ambient_light_color = Color(0.85, 0.92, 1, 1)
+ambient_light_energy = 0.65
+
+[sub_resource type="ShaderMaterial" id="Grid"]
+shader = ExtResource("4")
+
+[sub_resource type="PlaneMesh" id="Floor"]
+material = SubResource("Grid")
+size = Vector2(24, 24)
+
+[sub_resource type="StandardMaterial3D" id="Slate"]
+albedo_color = Color(0.046, 0.113, 0.136, 1)
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="Wall"]
+material = SubResource("Slate")
+size = Vector3(12, 5, 0.15)
+
+[sub_resource type="StandardMaterial3D" id="Metal"]
+albedo_color = Color(0.095, 0.185, 0.196, 1)
+metallic = 0.38
+roughness = 0.57
+
+[sub_resource type="BoxMesh" id="Column"]
+material = SubResource("Metal")
+size = Vector3(0.5, 4.6, 0.42)
+
+[sub_resource type="StandardMaterial3D" id="Light"]
+shading_mode = 0
+albedo_color = Color(0.24, 0.93, 0.745, 1)
+
+[sub_resource type="BoxMesh" id="Strip"]
+material = SubResource("Light")
+size = Vector3(0.035, 3.45, 0.04)
+
+[sub_resource type="BoxMesh" id="Rail"]
+material = SubResource("Light")
+size = Vector3(11.98, 0.018, 0.018)
+
+[sub_resource type="TorusMesh" id="Ring"]
+material = SubResource("Light")
+inner_radius = 1.72
+outer_radius = 1.75
+ring_segments = 8
+
+[sub_resource type="StyleBoxFlat" id="Chip"]
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 10.0
+bg_color = Color(0.022, 0.063, 0.077, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.34, 0.83, 0.73, 0.38)
+corner_radius_top_left = 13
+corner_radius_top_right = 13
+corner_radius_bottom_right = 13
+corner_radius_bottom_left = 13
+
+[node name="TrickRoom" type="Node3D"]
+script = ExtResource("1")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Studio")
+
+[node name="Actor" type="Node3D" parent="."]
+editor_description = "Editor only: untracked rest preview. Play uses fresh Motion Studio poses."
+script = ExtResource("2")
+
+[node name="FramingMark" type="Marker3D" parent="."]
+position = Vector3(0, 1, 0)
+gizmo_extents = 0.12
+
+[node name="Cameras" type="Node3D" parent="."]
+script = ExtResource("3")
+
+[node name="Wide" type="Camera3D" parent="Cameras"]
+position = Vector3(0, 1.16, 3.45)
+rotation = Vector3(-0.04635, 0, 0)
+current = true
+fov = 43.0
+near = 0.03
+
+[node name="Portrait" type="Camera3D" parent="Cameras"]
+position = Vector3(-1.16, 1.53, 1.95)
+rotation = Vector3(-0.03965, -0.53664, 0)
+fov = 34.0
+near = 0.03
+
+[node name="Key" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.68, 0.56, 0)
+light_color = Color(1, 0.93, 0.84, 1)
+light_energy = 1.1
+
+[node name="Rim" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.32, -2.48, 0)
+light_color = Color(0.5, 1, 0.91, 1)
+light_energy = 1.4
+
+[node name="Room" type="Node3D" parent="."]
+
+[node name="Floor" type="MeshInstance3D" parent="Room"]
+mesh = SubResource("Floor")
+
+[node name="Back" type="MeshInstance3D" parent="Room"]
+position = Vector3(0, 2.5, -6)
+mesh = SubResource("Wall")
+
+[node name="Front" type="MeshInstance3D" parent="Room"]
+position = Vector3(0, 2.5, 6)
+mesh = SubResource("Wall")
+
+[node name="Left" type="MeshInstance3D" parent="Room"]
+position = Vector3(-6, 2.5, 0)
+rotation = Vector3(0, 1.570796, 0)
+mesh = SubResource("Wall")
+
+[node name="Right" type="MeshInstance3D" parent="Room"]
+position = Vector3(6, 2.5, 0)
+rotation = Vector3(0, 1.570796, 0)
+mesh = SubResource("Wall")
+
+[node name="RailBack" type="MeshInstance3D" parent="Room"]
+position = Vector3(0, 0.18, -5.91)
+mesh = SubResource("Rail")
+
+[node name="RailFront" type="MeshInstance3D" parent="Room"]
+position = Vector3(0, 0.18, 5.91)
+mesh = SubResource("Rail")
+
+[node name="RailLeft" type="MeshInstance3D" parent="Room"]
+position = Vector3(-5.91, 0.18, 0)
+rotation = Vector3(0, 1.570796, 0)
+mesh = SubResource("Rail")
+
+[node name="RailRight" type="MeshInstance3D" parent="Room"]
+position = Vector3(5.91, 0.18, 0)
+rotation = Vector3(0, 1.570796, 0)
+mesh = SubResource("Rail")
+
+[node name="Halo" type="MeshInstance3D" parent="Room"]
+position = Vector3(0, 3.6, 0)
+mesh = SubResource("Ring")
+
+[node name="TowerA" type="MeshInstance3D" parent="Room"]
+position = Vector3(-3.2, 2.3, -3.2)
+rotation = Vector3(0, 0.785398, 0)
+mesh = SubResource("Column")
+
+[node name="Strip" type="MeshInstance3D" parent="Room/TowerA"]
+position = Vector3(0, 0, 0.215)
+mesh = SubResource("Strip")
+
+[node name="TowerB" type="MeshInstance3D" parent="Room"]
+position = Vector3(3.2, 2.3, -3.2)
+rotation = Vector3(0, -0.785398, 0)
+mesh = SubResource("Column")
+
+[node name="Strip" type="MeshInstance3D" parent="Room/TowerB"]
+position = Vector3(0, 0, 0.215)
+mesh = SubResource("Strip")
+
+[node name="TowerC" type="MeshInstance3D" parent="Room"]
+position = Vector3(3.2, 2.3, 3.2)
+rotation = Vector3(0, -2.356194, 0)
+mesh = SubResource("Column")
+
+[node name="Strip" type="MeshInstance3D" parent="Room/TowerC"]
+position = Vector3(0, 0, 0.215)
+mesh = SubResource("Strip")
+
+[node name="TowerD" type="MeshInstance3D" parent="Room"]
+position = Vector3(-3.2, 2.3, 3.2)
+rotation = Vector3(0, 2.356194, 0)
+mesh = SubResource("Column")
+
+[node name="Strip" type="MeshInstance3D" parent="Room/TowerD"]
+position = Vector3(0, 0, 0.215)
+mesh = SubResource("Strip")
+
+[node name="HUD" type="CanvasLayer" parent="."]
+visible = false
+
+[node name="Source" type="PanelContainer" parent="HUD"]
+offset_left = 24.0
+offset_top = 22.0
+theme_override_styles/panel = SubResource("Chip")
+mouse_filter = 2
+
+[node name="Status" type="Label" parent="HUD/Source"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.67, 0.985, 0.887, 1)
+theme_override_font_sizes/font_size = 17
+text = "TrickRoom   /   Load the stage from Motion Studio"
+
+[node name="Shot" type="PanelContainer" parent="HUD"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_right = -24.0
+offset_top = 22.0
+grow_horizontal = 0
+theme_override_styles/panel = SubResource("Chip")
+mouse_filter = 2
+
+[node name="Lens" type="Label" parent="HUD/Shot"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.38, 0.955, 0.786, 1)
+theme_override_font_sizes/font_size = 17
+text = "CAM  A   /   43 deg"
+
+[node name="Garment" type="PanelContainer" parent="HUD"]
+visible = false
+offset_left = 24.0
+offset_top = 72.0
+theme_override_styles/panel = SubResource("Chip")
+mouse_filter = 2
+
+[node name="Status" type="Label" parent="HUD/Garment"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.91, 0.88, 1)
+theme_override_font_sizes/font_size = 15
+
+[node name="Transport" type="PanelContainer" parent="HUD"]
+visible = false
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_bottom = -5.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_styles/panel = SubResource("Chip")
+mouse_filter = 2
+script = ExtResource("5")
+
+[node name="Rows" type="VBoxContainer" parent="HUD/Transport"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 3
+
+[node name="Controls" type="HBoxContainer" parent="HUD/Transport/Rows"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Motion" type="Button" parent="HUD/Transport/Rows/Controls"]
+layout_mode = 2
+text = "T  Record motion"
+tooltip_text = "Start / stop saving this performance: joint rotations and expressions, not camera images."
+
+[node name="NextFile" type="Button" parent="HUD/Transport/Rows/Controls"]
+layout_mode = 2
+text = "Arm next file"
+tooltip_text = "Shift+T: arm motion capture for Test from video in Studio. Click again to cancel."
+
+[node name="Video" type="Button" parent="HUD/Transport/Rows/Controls"]
+layout_mode = 2
+text = "V  Record video"
+tooltip_text = "Record the active 3D shot to a silent AVI. No HUD, microphone or webcam pixels."
+
+[node name="Library" type="MenuButton" parent="HUD/Transport/Rows/Controls"]
+layout_mode = 2
+text = "O  Takes"
+flat = false
+tooltip_text = "Open a paused take. Use Disconnect in Studio to turn off a live camera."
+
+[node name="Play" type="Button" parent="HUD/Transport/Rows/Controls"]
+layout_mode = 2
+text = "P  Play"
+tooltip_text = "Play / pause the current take or replay the last saved one."
+
+[node name="Start" type="Button" parent="HUD/Transport/Rows/Controls"]
+layout_mode = 2
+text = "Home"
+tooltip_text = "Cue the take at the beginning."
+
+[node name="Loop" type="Button" parent="HUD/Transport/Rows/Controls"]
+layout_mode = 2
+text = "L  Loop"
+tooltip_text = "Repeat this take without resetting the camera."
+
+[node name="Source" type="Button" parent="HUD/Transport/Rows/Controls"]
+layout_mode = 2
+text = "B  Input"
+tooltip_text = "Return to the latest Studio input. Stop video first."
+
+[node name="Folder" type="Button" parent="HUD/Transport/Rows/Controls"]
+layout_mode = 2
+text = "Folder"
+tooltip_text = "Open the local Takes and Videos folder."
+
+[node name="Status" type="Label" parent="HUD/Transport/Rows/Controls"]
+custom_minimum_size = Vector2(285, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 2
+
+[node name="Timeline" type="HSlider" parent="HUD/Transport/Rows"]
+visible = false
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Drag to scrub the performance. Left / right seek one second."
+
+[node name="Guide" type="Label" parent="HUD/Transport/Rows"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.65, 0.83, 0.83, 1)
+theme_override_font_sizes/font_size = 13
+horizontal_alignment = 1
+text = "1 / 2   Cut       Left drag   Orbit       Right drag   Look       WASD   Fly       Q / E   Height       Wheel   Lens       Space   Auto orbit       R   Reset       H   Clean"

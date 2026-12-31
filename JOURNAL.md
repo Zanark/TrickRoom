@@ -3,6 +3,415 @@
 Newest entries first. Record decisions, failures, changes and evidence, not just completed features.
 Times use Asia/Kolkata. Raw camera media, source addresses and credentials do not belong here.
 
+## 2027-01-01 02:55 +05:30 - The moment between two poses
+
+The handbook gives the reader a timeline with a missing elbow at 80 ms and a new
+observation at 210. Drag back to 160: the camera can still move, but the elbow must
+not be invented. The question and answer both fit on the new page 61. Checking just
+the destination page would have missed a link to the wrong half of it.
+
+The 86-page edition retains the 35 chapters and 185 citations. The native links and
+offline reader reached the intended headings. The two older 85-page cuts are preserved.
+The separate ten-page camera-03 diary, frozen through 02:48:58, tells the story of the
+two recording buttons in its opening scene. All ten diary pages and the changed handbook
+spread were inspected. See [reading paths](docs/book/README.md); neither is a public
+release or proof of reader acceptance.
+
+## 2027-01-01 02:46 +05:30 - One performance, two chances to film it
+
+The owner wanted to act with both hands, finish, then pick up the camera and film the
+same actions from a different position. That made one Record button ambiguous. A finished
+video remembers the shot too well. A motion take has to forget the shot completely.
+The second request made the distinction useful during the performance too: film live,
+save just the movement, or keep both.
+
+In the Godot game **T** keeps the rotations the character actually used, facial controls,
+missing regions and the small jogger offsets. **V** keeps the view through the active
+lens. The first attempt at clean video drew a second copy of the world. Two short movies
+each decoded to 55 frames, but only 11 and 10 fresh pictures reached the encoders. Counting
+frames had hidden the cost. Now the operator sees the same clean texture that goes to disk,
+with controls drawn over it only on screen. At most two images wait for compression.
+
+An early test script failed to parse because a window constant belongs to Node, not the
+test's SceneTree. Then a Windows source switch twice returned a connection abort instead
+of orderly EOF. Reading the outstanding request before checking the source fixed the
+reproduced failure without sending the new performance on the old connection. We also
+had to let the game finish its files before the launcher's Windows job shut it down.
+Window creation alone was too early to drive the recording controls. Waiting for both
+REC indicators gave complete files on both normal close paths. A forced teardown is
+different: the incomplete file stays out of the library.
+
+The useful test was to shut the sender down. A new Godot process opened an 8.009-second
+scripted take, filmed a wide shot, then filmed the same take with cuts and orbits. Both
+movies had 241 frames. They got 217 and 214 fresh encodes; the remaining slots repeat
+pictures. The original 55,072-byte take was unchanged. The side-by-side comparison of the
+supplied character stays private. The [operator guide](docs/21-godot-stage.md#record-motion-or-video)
+shows the included mannequin instead.
+
+The [receipt](docs/evidence/godot-takes-validation.json) separates the simulated Live
+route from a real inference run on a temporary video made from one public still. No
+physical camera, microphone or OBS capture. The 69 focused Python cases and Ruff passed.
+How a live performance feels, and whether the artist likes the result, are still open.
+
+## 2026-12-31 23:57 +05:30 - Frame first, then move
+
+The stage worked when it was running, but the owner wanted to compose the shot in the
+editor. The first preview reported all thirteen pieces of the character. Not one could
+be drawn. Godot had loaded import objects in the editor, not the renderable instances it
+creates for a game. Converting those locally put the character between the lights before
+Play, without saving private geometry or a model path into the scene.
+
+In a disposable copy, the editor moved Wide sideways by 0.55 m, changed its lens to 41
+degrees and saved. Run Project saw that same opening angle with new Studio poses. The
+automated save initially logged a list error in a timer; trying a deferred call instead
+conflicted with the editor's progress dialog. Saving on a normal process frame cleared both
+diagnostics. Stopping Studio left the editor open, including any unsaved work.
+
+The other question was whether the joggers should move a little after a step. Rather than
+simulate all 48,373 garment vertices, we tried one spring on each leg and pinned the effect
+at the hip and ankle centers. The same synthetic step rendered twice showed a small change
+around the pockets and knees. It reached about a centimeter at the simulated point. The
+effect is deliberately off until the owner compares it with **C**. **J** supplies the same
+step without a camera. No change to the original GLB and no claim about real cloth collisions.
+
+See [editor steps](docs/21-godot-stage.md#frame-shots-in-the-godot-editor) and
+[native evidence](docs/evidence/godot-editor-cloth-validation.json).
+
+## 2026-12-31 21:46 +05:30 - Two different ways to read the camera experiment
+
+The [handbook](docs/TrickRoom-Blender-Authoring-Handbook.pdf) asks what should happen
+when a camera moves behind a raised arm. The [diary manuscript](docs/journal/manuscript.json)
+goes back to the click that failed even after six different views had rendered. The first
+explains the current mechanism; the second keeps the surprise and its limits.
+
+The local 85-page edition preserves the Blender export contract. All 35 chapter destinations,
+185 source citations, nine offline HTML images and both new question/answer links were checked;
+the changed teaching spread was inspected at reading scale, not every page. The previous
+83-page edition was preserved. The separate six-page diary initially lacked an evidence
+locator for the image even though it had a caption. The corrected three-scene cut passed
+its native timeline, return, text and bounds audit. All six pages were reviewed locally.
+Neither output is an owner acceptance or remote publication.
+
+## 2026-12-31 21:32 +05:30 - The camera walked behind the performer
+
+The owner wanted to perform for a phone or laptop but film from anywhere in Godot. Those
+two jobs had become easy to confuse: an earlier camera experiment sometimes looked as if
+the actor were following the viewer. The test this time was to move behind a raised hand
+while new poses continued to arrive. The audience should see the back of the same head,
+not a face that turned to meet them.
+
+The first obstacle was the character, not the camera. The supplied GLB had a real rig but
+the Python renderer rejected its large embedded buffer, texture budget, materials and
+geometry. Raising a number would not fix all four. Instead we took the skeleton and named
+expression controls into Python and let Godot open the original visual data. The launcher
+starts Motion Studio in demo mode and a separate Godot game window; neither requires Unity.
+The two virtual cameras retain their own framing. The tracked bones do not know where either
+camera is. Even an orbit can run hands-free while the performer moves.
+
+An early test script failed to parse a multiline condition. After fixing that, the headless
+run worked, but the first graphical face-only frame was identical to an empty room. The
+sender said the head was available. That was not proof a head was on screen. The check now
+compares the rendered view with the same empty stage after fresh pulls, inspects the first
+partial frame separately and measures lower-body leakage. The exact cause of that first
+blank frame was not isolated. Both final runs showed a head and no changed lower samples.
+A second surprise was a default engine log despite the generic logging setting being off.
+Godot 4.5.1 enables a separate desktop override. Turning that off as well left both fresh
+test profiles without a Godot log.
+
+The supplied character kept all 13 meshes, with 21 driven roles on a 22-joint skeleton and
+18 mesh bindings for 12 facial controls. Its rear view preserved head orientation even
+after new packets arrived. We also drove both characters through actual inference on a
+temporary replay of a checksum-pinned public still. That proves the connection, not how
+well a moving person will track. No physical camera or OBS recording was started.
+
+The local handoff is `Start-Godot.cmd` and [guide 21](docs/21-godot-stage.md).
+[The receipt](docs/evidence/godot-stage-validation.json) distinguishes native windows,
+controlled poses, replay, asset preservation and the remaining physical tests. The earlier
+Unity project and Python renderer limits are intact. No shared engine installation changed.
+
+## 2026-11-09 - Modern Studio qualified and documented; performance sign-off remains open
+
+- The owner rejected the dated GUI, requested Material/Apple-inspired quality, named
+  HarborDaylight/DeepSeaFoam and required no performance reduction. Retained native Tk/ttk
+  ownership/classes/bindings rather than adding Qt/web dependencies: rounded local surfaces,
+  sun/moon, sidebar/stage/inspector, early Connect, source-specific fields, optional authentication
+  and hidden finder. All nine sections, detailed sliders and original state remain available.
+- Actual repaint profiling drove precompiled themes and cached native fills/fixed corners instead
+  of tiled button/card/field/badge backgrounds. The512x24slider strip has explicit native minimum
+  dimensions. Mapped sizing includes taller IP/local paths and reuses the existing tick.
+  Transparent-centre, one copied theme and shared named-font experiments were not retained.
+- Final30focused cases/Ruff pass. Native35groups at normal/1.5x/2x startup font scaling pass,
+  including pointer/focus/search/replay/privacy/asset reuse;0callback errors. Minimum sizes are
+  1020x720/1020x720/1289x873. Actual dark-stage green pixels:83869/77507/69442.
+  Reviewed final own-window contact sheet and Motion screenshot, not only mockups or photo handles.
+- Same720x520authored-demo comparison brackets legacy at19.74/20.25renderer calls/s versus
+  20.50Harbor/20.47Deep. Native update p955.75/5.43legacy vs4.81/4.34modern; heartbeat gates pass.
+  Cached switch p95Harbor-initialized60.46ms/Deep-initialized49.43ms; each alternates both themes.
+  Overall performance false against unchanged50ms; direction/cause is not isolated. Earlier
+  roughly580-607ms implementations/failed reports are retained. This
+  shared-machine short comparison is not maximum FPS, live inference or exposure latency proof.
+- Fresh final GUI -> installed D3D11 player:98requests/227snapshots,1519changed avatar pixels;
+  570upper-body/210shoulders/145head-only/415face-loss-arm pixels, actual partial head/expressions,
+  camera independence/loss/owned shutdown and image-free Runtime/debug routing pass;0errors.
+  Player startup9.993s is a sample, not an explained regression or speed guarantee.
+- Added guide20, separate scoped source/report/image-hash receipt and only reviewed synthetic
+  screenshots with captions. Updated README, camera/source/docs guides, historical guide19 pointer,
+  TODO33/index and this ledger. Owner aesthetic/live/art acceptance and GitHub mirroring stay open.
+  Earlier Apple layout material informed the design; two guessed refresh data endpoints returned404
+  and Material3 returned a script shell, not a read specification or design certification.
+- No camera/SDK initialization, source media/private model, raw/pose recording, new dependency,
+  sibling environment/store edit, owner-process interruption or commit/push. Blender export
+  contract unchanged;83-page handbook not rebuilt. Ghost/root/floor/telemetry defects stay separate.
+- Publication initially rejected the old70-case XML instead of treating it as final-source
+  evidence. Reran the smallest workspace/responsiveness batch into a new final30-case artifact
+  and captured five-file Ruff check/format output; both pass. The scoped receipt hashes these,
+  final native/player reports and reviewed images. Docs gate29Markdown/148links/34workstreams
+  and whitespace pass. Historical artifacts are preserved rather than relabelled.
+
+## 2026-11-08 - Partial Unity head/shoulder/arm presentation corrected
+
+- The owner reported visible Python upper-body tracking but an absent Unity actor. Traced both
+  RigBinding.pose and AvatarDriver.Apply recursively suppressing valid descendants when hips
+  are missing. Face coefficients arriving did not bypass that rig-availability failure.
+- Sender now preserves independent current role eligibility, sanitizes unavailable ancestors
+  to authored rest and rebases eligible local rotations to preserve their source global orientation.
+  Full-availability FK/reflection and the exact static rig/wire fixture remain unchanged.
+- The technical segmented sample explicitly opts into independent regions; generic/continuous
+  rigs stay conservative by default. Idempotent Build configures existing saved geometry without
+  replacing room/camera/layout. Shoulder spheres accept neck eligibility without requiring elbows
+  or falsely marking missing upper-arm directions tracked. Torso/legs stay hidden when unavailable.
+- Added face-only/shoulder/upper-body, strict motion/no-motion, stale/face-loss and nonidentity-rest
+  regression cases.66focused bridge/rig-motion/head-handover cases pass in5.11s; Ruff check/format
+  and deterministic rig/wire checks pass. Initial Ruff caught now-unused parent and indirect
+  closure loop variables; simplified the loop and made fixture phase assignment explicit.
+- Licensed staged Unity6000.3.28f1 authoring/build passes440assertions, including saved-scene
+  import/reload/idempotence, independent regions, conservative ancestor loss, unavailable-parent
+  rest, head orientation, face loss, stale/disconnect and rest rejection. A second scoped build
+  added exact partial head-motion/jaw/blink-transform qualification after expression LateUpdate.
+- Final actual Tk -> native D3D11 player:230accepted snapshots,1527full-avatar pixel differences,
+  556upper-body,209shoulders,138head-only and397face-loss arms. Current partial head rotations
+  change and expression coefficients reach the actual primitive transforms.0Unity/Tk errors;
+  camera independence, same image-free Runtime/debug routing, stale/disconnect and owned shutdown pass.
+- Inspected one synthetic four-state contact sheet and published it with explicit captions.
+  Promoted the complete227-file player after confirming it was not running; all files and48package
+  files match qualified staging. Earlier complete player preserved at
+  .local\unity-native\player-before-partial-20261108. Source scene was not overwritten.
+- Updated TODO30/index, README, guides18/02/08 and a separate partial receipt, preserving historical
+  qualification results. Invisible fixed rest anchors/spacing are presentation, not measured root/
+  shoulder translation or fabricated tracking. Blender export/TRP1 bytes unchanged; book not rebuilt.
+  Docs gate28Markdown/133links/33workstreams and whitespace pass; eight source, two native-report
+  and published synthetic-image hashes match the receipt.
+- No physical camera, private model/recording, personal-image publication, raw/pose recording,
+  dependency restore, user-process interruption, sibling edit, commit/push or auth change.
+  Owner live quality/manual/art acceptance and blocked mirroring remain open; old ghost defects untouched.
+
+## 2026-11-08 - Researched Studio workspaces, native corrections and current handoff
+
+- The owner requested a less overwhelming UI without losing detailed options. Compared actual
+  controls/state/ownership with NN/g disclosure, current Microsoft navigation/keyboard, W3C focus
+  and explicitly historical Win32 guidance. Chose native Tk task pages, not a framework rewrite
+  or sequential wizard. Guide19 records five research lenses, source anchors and limits.
+- Start/Avatar/Motion/Outputs/Debug retain all nine sections and original widgets/variables.
+  Advanced face/raw/fly disclosure, source-specific hidden-preserved fields, numeric sliders,
+  static-label discovery and persistent status added. Search navigates/focuses only; it reads
+  no URL/auth/observation/widget values and executes no button/checkbox/source action.
+- First native traversal hit non-interactive TFrames: FocusIn bindings alter Tk FocusOK fallback.
+  Restricted focus-scroll binding to interactive controls and synchronized sibling stacking
+  with visual order. Search/page changes preserve the same active replay and separate debug
+  windows. Native-v1 failure retained; native-v2 passed keyboard/player checks.
+- Visual review then caught a privacy footer absent at minimum size, despite passing string-only
+  checks. Confirmed unmapped label with native geometry. Reserved footer before expanding content
+  and strengthened raw-OFF/ON mapping/bounds checks. Final own-window contact sheet shows the
+  warning, source controls and all five pages. No claim of screen-reader/multi-DPI qualification.
+- Final134focused Python cases pass in12.44s; Ruff check/format pass. Native-v3:28groups,
+  67static label/anchor entries, all six capture flags and0callback errors. Generated blank
+  replay exercises lifecycle, not body accuracy. Model/ghost helpers now select their workspace;
+  no fresh private-model or pointer-warp qualification is claimed.
+- Final GUI -> existing installed D3D11 player:94requests served,95snapshots,1513changed avatar
+  pixels,42renderers,11319vertices,8851scene pixels and0Unity/Tk errors. Camera independence,
+  loss/stale clearing, image-free Runtime/debug routing and owned shutdown pass. The first new
+  launcher attempt only failed an already-created output directory; no player launched. Failed/
+  intermediate logs remain. No additional Unity build was needed for a Tk-only layout correction.
+- Published revised UI figures/captions, guide19, workspace receipt and the previously missing
+  authored-scene/GUI aggregate. Updated README, guides01/02/08/13/18 and TODO32/catalogue.
+  Corrected guide18's native example to an owned staged project/new player with explicit build
+  completion, instead of risking the user's scene or installed player. Earlier scene journal
+  referenced aggregate/continuity publication prematurely; publication is completed here.
+- Reconciled all four owned continuity files, preserved labelled history and read back ep_1179.
+  Advanced exact offload marker2026-11-08T20:42:23.0153836+05:30 only after persistence; one
+  Mesh --check published38contexts. First readback guard assumed an exact-offload field not
+  emitted by the index; corrected verification reads the marker through its actual storePath.
+  Current focus/next steps, episode/graph/dashboard and unchanged required active scope read
+  back successfully. No outstanding attention, archive read, filler or duplicate check-in.
+- No physical camera, personal model/recording, raw-pixel/pose recording, user-process interruption,
+  dependency restore, sibling-store/environment edit, commit or push. Existing imported ghost
+  preprocessing/depth/winding defects, root/floor/contact and SDK policy remain separate.
+  Owner usability/device/art acceptance and blocked GitHub mirroring remain open; handbook
+  unchanged because the Blender export contract did not change.
+
+## 2026-11-08 - Authored Unity scene and GUI tracking/debug integration delivered
+
+- The owner requested a visible scene, GUI alongside Unity and useful tracking debug.
+  Persisted room/camera/props/mannequin plus seven materials; Edit Mode shows an untracked
+  rest preview. Play immediately hides untracked geometry. Runtime Build is idempotent and
+  initializes the receiver even when Generated Studio already exists. Root SampleStudio Port
+  remains canonical. Exact rest/binding checks protect rig edits.
+- Added09/Unity output with explicit start/stop, visible port/worker errors and safe black
+  skeleton/face shortcut. The existing Runtime observation feeds both outputs; no second
+  capture/tracker. Python output owns bounded sockets/pose processing; GraphicsWorker owns
+  renderer/OpenGL and publishes immutable rig/face settings. Tk remains UI-thread-only.
+- Source-incarnation keys prevent old sessions being reused. Paused/ended/error/disconnecting
+  input sends unavailable, not fresh frozen poses. Seeks reset temporal history and restore
+  completed copied calibration; ordinary source changes discard it. Found a slow graphics-reset
+  race and added a reset-future barrier/defaults plus a focused regression. No calibration,
+  pixels, landmarks, URLs/auth or meshes cross TCP or get recorded.
+- First staged build exposed using directives appended after the C# namespace; fixed and
+  retained failed log. First GUI/player harness assumed launch delay meant readiness; corrected
+  to wait for served snapshots. Corrected native authoring/build:352assertions/Succeeded,
+  scene reload/material/idempotence/rest/camera/loss checks passed.
+- Final focused Python91cases and Ruff pass. Actual Tk -> D3D11 player:98served requests,
+  97snapshots,1510changed avatar pixels,42renderers,11319vertices,8848scene pixels and0Unity/
+  Tk errors. Independent camera, stale/loss clearing and owned shutdown passed. Real GUI
+  Runtime fixture simultaneously populates numeric debug without opening capture/native SDK.
+- Promoted authored scene/materials and complete player, preserving scene GUID, original
+  bootstrap and previous complete build.48package/227player files and scene/meta match staging.
+  Inspected own-window GUI, native synthetic room and authored skeleton/face images; captions
+  explicitly distinguish synthetic fixtures from detections/owner acceptance.
+- Current repository Python3.12.10, MediaPipe distribution0.10.35 and pinned task-file hashes
+  checked without importing native SDK. No physical source, supplied model/recording or raw/
+  pose recording was used. Device/quality/manual/art acceptance remains open. Earlier ghost
+  defects and root/floor/contact work are unchanged; Blender export contract/book is unchanged.
+- Guide18, camera/architecture/source/debug docs, README and TODO30/index updated.
+  Aggregate receipt and owned continuity publication completed in the later workspace milestone:
+  docs\evidence\studio-unity-integration-validation.json.
+  No user-owned process interrupted, sibling store/environment changed, commit or push.
+
+## 2026-11-08 - Empty Unity scene inspection and setup clarification
+
+- Reopened the actual TrickRoomDemo.unity after the owner reported an empty scene. It saves
+  one active TrickRoom Demo Studio bootstrap with SampleStudio, whose script GUID matches
+  the local package metadata. No camera, light, room or avatar meshes are serialized.
+- SampleStudio.Awake builds those objects only during Play. AvatarDriver separately hides
+  untracked/stale geometry. An empty Edit Mode scene is therefore expected; an empty running
+  Game view is a different symptom. The sample is not a persistently authored studio layout.
+- Clarified guide18/TODO30 and owned continuity. No scene/runtime changes, fresh native
+  execution, camera activation or user Editor manipulation. Earlier native qualification
+  remains historical evidence, not a rerun of the owner's current Editor session.
+
+## 2026-11-08 - Unity EndConnect crash reproduced and corrected
+
+- The owner supplied a Unity Console screenshot showing NullReferenceException in
+  TcpClient.EndConnect from PoseClient.Run. Reproduced the exact stack/process exit1 with
+  the original Core source, an owned ephemeral loopback listener and Unity's shipped Mono.
+  Dispose closed the TcpClient concurrently with worker connection completion.
+- Removed that cross-thread close/active socket field. Creation, connection, I/O and disposal
+  now all belong to the receiver worker; UI disposal signals cancellation and joins. Stop checks
+  fence connection work, while150ms connect/100ms write/200ms response/1s join budgets remain.
+  No NullReferenceException catch, protocol, pose, camera or tracking change was substituted.
+- Added actual-source lifecycle regressions:1000connect/dispose iterations, held response and
+  partial response prefix. All9focused assertions pass on Unity Mono; the complete portable
+  suite passes558assertions. These are not NUnit case counts. Ruff check/format pass.
+- Fresh licensed Unity6000.3.28f1 native build passed158assertions. The first PowerShell GUI
+  invocation returned before report publication; awaited the owned build rather than starting
+  another Editor. Actual report records Succeeded. Fresh D3D11 synthetic qualification:
+  217snapshots,1527changed avatar pixels,42visible renderers,0errors, independent camera and loss
+  clearing. No camera, private media/model, raw-pixel/pose recording or desktop capture.
+- Promoted the qualified player to the existing morning path after checking no player was
+  running; both bridge DLLs match. Preserved the complete earlier build at
+  C:\devdesk\homedesk\TrickRoom\.local\unity-native\player-before-disposal-fix-20261108.
+  Reports: .local\unity-disposal-fix-20261108\editor.json and player-check\player.json.
+  The aggregate receipt retains original milestone results plus a separate correction section.
+- Editor handoff: stop Play, allow recompilation, clear historical Console errors, Play again.
+  Owner manual acceptance remains unobserved. No user Editor/player was interrupted; old ghost
+  renderer, source selection, Blender export contract and physical-camera qualification are
+  unchanged. TODO30 stays IN_PROGRESS for acceptance/blocked mirroring. No commit or push.
+
+## 2026-11-08 - Explicit laptop/USB and IP Webcam selection in Studio
+
+- The owner requested both the built-in laptop camera and the existing phone IP Webcam.
+  Source.parse already accepts numeric device indices, and DirectShow/normal/Unity CLI capture
+  already exist. Added visible source choices rather than another backend or automatic probing.
+- Studio's01/Input now offers Laptop / USB camera with device0..999, default0, and IP Webcam /
+  video file. Numeric startup sources select local mode. Switching choices alone opens nothing;
+  masked IP/auth values remain session-local and disabled in local mode. Active capture/shutdown
+  locks source edits, and the recording picker still switches into its existing replay path.
+- Connect validates local device input, passes an integer without network auth and does not fall
+  back to a URL. Device errors visibly mention Windows camera permissions, privacy shutter and
+  busy devices. Existing native child, DirectShow requests, source reconnect policy, debug
+  opt-in, rotation, anatomical input and synthetic output are unchanged.
+- 115focused camera/Studio/CLI/worker/replay/collapsible/Unity tests passed;25camera cases passed
+  again after simplifying the new successful-device fixture. These counts overlap. Ruff check
+  and format check passed. No new dependency/tool/model restoration or physical camera use.
+- Actual Tk Studio and GraphicsWorker passed15mocked source-control groups, zero callback errors,
+  preserved auth/local routing/active locks and owned shutdown. Inspected an exact-own-window
+  screenshot; the new Spinbox's default light field had poor contrast. Applied the existing dark
+  input palette and repeated the native check/image inspection. No whole-desktop capture.
+- Guides/README/catalogue/owned continuity are updated. Camera guide embeds a labelled synthetic
+  UI image, with bounded receipt docs\evidence\local-camera-selection-validation.json. Physical
+  camera ordering, sensing accuracy, real-time performance and owner acceptance are unqualified.
+- Unity remains a separate explicit producer: --unity-source0 selects the laptop. Studio's
+  selector does not feed Unity, and Start-UnityDemo.ps1 remains synthetic/no-camera. No Blender
+  export contract changed, so no authoring-handbook rebuild was required.
+- TODO31 local engineering is complete but stays IN_PROGRESS for GitHub mirroring, blocked by
+  the prior verified Enterprise Managed User createIssue refusal and missing read:project.
+  No account/scope switching, commits, pushes or sibling-store/environment edits.
+
+## 2026-11-08 - First bounded Unity bridge, actual dummy room and native player
+
+- Implemented the user-approved Python-to-Unity split without replacing Studio or CLI video
+  export. AvatarInstance.evaluate_pose exposes existing retarget/motion evaluation before CPU
+  deform; evaluate still performs the same deformation/cache path. Explicit real sources reuse
+  the owned inference child and FaceResponse; this validation used only the no-camera demo.
+- TRP1 is bounded IPv4 loopback TCP pull, one client/request/latest mailbox, strict session/
+  generation/sequence/nonfinite/size/deadline gates, exact hashed rest contract and explicit
+  joint/face availability. Source time is not subtracted from the receiver clock. The conservative
+  local-decode age bound is not phone/sensor latency. No frames, landmarks or deformed vertices
+  cross the link, no pose/media recording defaults were added, and camera reconnect is disabled.
+- Converted actual parent-local transforms and X-reflected quaternions, retaining authored
+  translations and positive uniform scales. Unity writes localRotation on its main thread and
+  hides missing geometry/clears face weights. The cinematographer camera has no actor/head/eye
+  feedback. The original segmented21-node rig is not the owner's imported artwork.
+- Delivered the actual Unity6000.3.28f1 project at unity\TrickRoomStudio, reusable package,
+  bootstrap scene, green-grid floor/walls/light, cube/sphere/column depth references, technical
+  mannequin, diagnostics and independent free camera. Start-UnityDemo.ps1/.txt provide an
+  explicit bounded demo and optional owned standalone, with environment/process cleanup.
+- Portable malformed-input testing initially exposed an uncaught InvalidDataException; the
+  worker now rejects it without crashing. Adding a positional reconnect argument initially broke
+  the existing worker ABI; default positional arguments are preserved and the bridge uses an
+  explicit keyword override. The targeted runtime39 tests then passed within163 regressions.
+- The installed licensed Unity Editor was used, not stubs:158 real component/rest/camera/loss
+  checks and a Windows Mono standalone build pass. The first standalone exposed Shader.Find
+  stripping missed by Editor tests; a resource-retained original shader fixed the exception.
+  A subsequent zero-pixel comparison was corrected by explicit primitive component references
+  and a bounded camera probe/stable render view. The optional preview briefly failed compilation
+  without the built-in imageconversion module; that dependency is now explicit.
+- Final actual Python CLI -> D3D11 player:427 synthetic snapshots,42 visible renderers,
+  1521 avatar-visible/hidden pixel differences,0 errors; camera/head/eyes stay independent,
+  disconnect hides every avatar region, and all owned processes exit. One synthetic-only preview
+  was explicitly enabled and inspected; no desktop or camera capture was performed.
+- Unity itself initially advertised native player/profiler discovery on the LAN. The Windows
+  build callback now disables its multicast and binds its listener to127.0.0.1. An OS check of
+  the owned player found only the127.0.0.1:55000 listener and no UDP endpoints. This is not a
+  firewall change or a claim that Editor/Hub/SDK behavior is network-silent.
+- 163 focused Python regressions passed; final12 bridge tests,549 portable C# assertions,
+  Ruff check/format, documentation links/TODO catalogue and deterministic cross-language fixture
+  checks pass. A final source-checkout pytest invocation initially lacked PYTHONPATH and failed
+  collection; rerunning with the documented source path passed all 12 bridge tests. Native optional
+  Test Framework cases are authored but were not run; the dependency-free native harness was.
+  The normal graphical morning launcher separately delivered214 packets in12.01s and left
+  no owned player or PYTHONPATH change. No repository environment/models were installed;
+  missing Ruff was installed only after its concrete failure in the approved session environment.
+- Synthetic CLI/C# RTT p50/p95=32.05/39.48ms and decode-age bound p95=54.70ms; producer pose
+  p50/p95=6.30/7.13ms. With the native player running, pose p50/p95=9.99/14.73ms.
+  None includes inference, sensor exposure/buffering or a live FPS promise.
+- Details: docs\18-unity-bridge.md, TODO30 and docs\evidence\unity-bridge-validation.json.
+  Owner visual/manual approval, explicit real-input qualification, imported-user-avatar binding
+  and calibrated room-root/floor/contact remain separate. Existing ghost depth/winding bugs and
+  Blender export/handbook are unchanged. GitHub Project inspection lacks read:project scope;
+  actual issue creation with the mirrored TODO was refused because the authenticated account
+  is an Enterprise Managed User. No issue/Project, account/scope changes, commits, pushes or
+  context-store edits were made.
+
 ## 2026-10-16 - Timeline redraw rate cut, and the ghost camera checked on real tracking
 
 - Owner reported the bottom playback bar flickering during video playback, and asked for the

@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "title": "TrickRoom",
+  "subtitle": "Who gets to move the camera?",
+  "author": "TrickRoom development notebook",
+  "edition": "camera-03",
+  "audience": "private-local",
+  "displayOffset": "+05:30",
+  "cutoff": "2027-01-01T02:48:58+05:30",
+  "scopeNote": "Five scenes from the camera experiments, newest first. The October and November notes record dates, not exact times. The pictures show the editor and scripted rehearsals, not footage of a performer.",
+  "sources": [
+    {"id":"ledger","path":"JOURNAL.md","description":"Public-safe engineering history and owner requirements as recorded at the time."},
+    {"id":"stage","path":"docs/21-godot-stage.md","description":"The two-camera decision and real-time capture workflow."},
+    {"id":"evidence","path":"docs/evidence/godot-stage-validation.json","description":"Local native results and explicit limits."},
+    {"id":"views","path":"docs/images/godot-stage.png","description":"Four scaled Godot viewport images of the project's original Blender rig, December 31."},
+    {"id":"editor","path":"docs/images/godot-editor.png","description":"Godot editor viewport with the project's technical mannequin, December 31."},
+    {"id":"cloth","path":"docs/evidence/godot-editor-cloth-validation.json","description":"Saved camera and matched garment experiment, not a user recording."},
+    {"id":"takes","path":"docs/evidence/godot-takes-validation.json","description":"Controlled recording, interrupted output, real file inference and two passes in a new game."},
+    {"id":"two-shots","path":"docs/images/godot-takes.png","description":"Two decoded camera views of the included test character and separate control bars, January 1."}
+  ],
+  "coverage": [
+    {"sourceId":"ledger","locator":"2027-01-01 02:46, One performance, two chances to film it","entryIds":["after-the-wave"],"note":"Why the owner wanted two recorders, the cost of double drawing and the first sender-free rehearsal."},
+    {"sourceId":"stage","locator":"Record motion or video; Three clocks","entryIds":["after-the-wave"],"note":"The operator choices and the fact that simulated input need not be present during filming."},
+    {"sourceId":"takes","locator":"native, inference, cross_process, lifecycle, engineering","entryIds":["after-the-wave"],"note":"Which observations came from the fixture versus the longer supplied-character rehearsal. Exact container layout and individual hashes stay in the receipt."},
+    {"sourceId":"two-shots","locator":"Two first frames and both lower control strips","entryIds":["after-the-wave"],"note":"Show what is missing from the movie. The longer private rehearsal is not an illustration source."},
+    {"sourceId":"ledger","locator":"2026-12-31 23:57, Frame first, then move","entryIds":["before-play"],"note":"Two requests: compose before Play and compare a less rigid pair of joggers."},
+    {"sourceId":"editor","locator":"Whole editor viewport","entryIds":["before-play"],"note":"Technical rest pose, not the private clothing comparison."},
+    {"sourceId":"cloth","locator":"editor and motion","entryIds":["before-play"],"note":"Local outcomes and the visible difference at a stop."},
+    {"sourceId":"ledger","locator":"2026-12-31, The camera walked behind the performer","entryIds":["two-jobs"],"note":"Request, earlier GLB obstacle, camera experiment and empty first frame."},
+    {"sourceId":"ledger","locator":"2026-11-08, Empty Unity scene inspection; Authored Unity scene; Partial Unity head/shoulder/arm presentation corrected","entryIds":["missing-hips"],"note":"Two ways a performer could go missing."},
+    {"sourceId":"ledger","locator":"2026-10-16, Ghost camera renders the stage; Stage clicks reach the camera","entryIds":["click"],"note":"Original framing idea, projection and the missed pointer target."},
+    {"sourceId":"ledger","locator":"All other entries","entryIds":[],"note":"This volume follows the change of viewpoint only, not the complete tracking, interface, export or art history."},
+    {"sourceId":"stage","locator":"First take; Research and decisions","entryIds":["two-jobs"],"note":"Where the performance and the shot separate. Other operator detail stays in the guide."},
+    {"sourceId":"evidence","locator":"native.verified, supplied_local_character, limits","entryIds":["two-jobs"],"note":"The later local result is not a live-camera claim."},
+    {"sourceId":"views","locator":"Entire image","entryIds":["two-jobs"],"note":"Use the included technical rig, never the private model."}
+  ],
+  "entries": [
+    {
+      "id":"after-the-wave",
+      "when":"2027-01-01T02:46+05:30",
+      "heading":"After the wave",
+      "paragraphs":[
+        "Imagine getting the wave right and then deciding the camera should have been behind the shoulder. The owner wanted to put the camera there after the performance was over.",
+        "We already had a camera that could fly around a room. We could even play an old video through the tracker. But a movie of the avatar had no back to walk around to. And if we wanted another angle tomorrow, why should we need the original footage at all?",
+        "The owner also wanted to keep filming live. That left us with two decisions, each worth a button. T keeps what the character did. V keeps what the camera saw. You can press both.",
+        "The first short movies looked fine on paper. They had 55 frames each. In one of them the encoder had seen only ten new pictures. We were drawing the same room twice to keep the buttons out of the movie. Instead, we showed the operator the picture we were already saving and drew the buttons on top of it.",
+        "Even closing a window had become a choice about what to keep. Closing Studio used to end the game immediately. Now the game gets a chance to finish the files first. One window test sent keys too soon. We waited for both REC labels before trying each closing order.",
+        "For the rehearsal that mattered, we stopped the sender altogether. A new game opened eight seconds of scripted motion. The first pass stayed wide. In the second we came close, moved behind the character, then came back around. The arm rose again. Nobody had to wave twice.",
+        "Both movies still repeated a few pictures. We could prove that the performance survived the change of camera. We could not say how a long live shoot would feel. For that, the person doing the waving gets the last word."
+      ],
+      "evidence":[{"sourceId":"ledger","locator":"2027-01-01 02:46"},{"sourceId":"stage","locator":"Record motion or video; Three clocks"},{"sourceId":"takes","locator":"cross_process, lifecycle and engineering"},{"sourceId":"two-shots","locator":"Front and back views and the two transport states"}],
+      "capabilities":[{"state":"verified","text":"Motion-only, video-only and simultaneous recording, plus two separate camera passes with no sender, on controlled motion."},{"state":"implemented","text":"The same controls operate with live input. Physical-camera quality and sustained performance remain unqualified."}],
+      "images":[{"sourceId":"two-shots","caption":"A separate rehearsal with the checkerboard rig. Two filmed views above, two sets of game controls below. The controls stayed out of both movies.","alt":"Back and front of the same test figure, with the two recording buttons active and then the replay controls visible."}]
+    },
+    {
+      "id":"before-play",
+      "when":"2026-12-31T23:57+05:30",
+      "heading":"Before anyone calls action",
+      "paragraphs":[
+        "A camera that flies anywhere is useful once the performance has started. The owner wanted to pick the shot before that. We had built a room with two cameras and left the person out of the editor.",
+        "The first repair gave us thirteen pieces of a character and an empty view. The editor was keeping the parts ready for import. The game had one more step: it turned those parts into things the camera could see. We did that for the preview too, without putting a private character inside the saved room.",
+        "We moved the wide camera a little over half a meter to the side and narrowed the lens. The saved shot came back when the game started. The figure in the editor could stand still; the one in the game could move.",
+        "That made a smaller question worth looking at. When a leg stops, should all that loose fabric stop at exactly the same instant? We tried letting the joggers catch up a fraction later, leaving the hip and ankle centers in place. In a close side view the difference was about a centimeter near the knee. From the wide camera it was easy to miss.",
+        "The experiment stays off by default. The owner can repeat a step and switch the response on without changing the shot. The spring can move an existing fold. It cannot decide how two pieces of fabric should collide."
+      ],
+      "evidence":[{"sourceId":"ledger","locator":"2026-12-31 23:57"},{"sourceId":"editor","locator":"Rest preview and camera icon"},{"sourceId":"cloth","locator":"editor and motion"}],
+      "capabilities":[{"state":"verified","text":"Pre-Play framing, saved camera, optional jogger motion and original skin restoration."}],
+      "images":[{"sourceId":"editor","caption":"Before Play. The checkerboard figure marks the shot; the private cargo character was used separately for the fabric comparison.","alt":"A standing test model in the editor, with the camera gizmo to the left and the floor grid beneath it."}]
+    },
+    {
+      "id":"two-jobs",
+      "when":"2026-12-31T21:32+05:30",
+      "heading":"The back of a head",
+      "paragraphs":[
+        "For once, the picture we wanted was the back of a head. The performer could keep looking at the phone. The person filming needed to walk around to the other side without the character politely turning to follow.",
+        "The character had been turned away at the door before. A number in the file was too big for the Python importer, but the number was right. It described exactly how many bytes were there. Even if we got past that check, the clothes, textures and geometry would run into other limits.",
+        "Godot gave us a reason to stop trying to fit the entire character through that door. Python needed the lengths and resting directions of the bones. Godot could open the original model and dress the skeleton itself. Both programs could work from the same file without making the tracker draw half a million triangles.",
+        "The arm went up. We cut to the closer camera and swung it behind the character. New poses kept arriving. The head stayed put. That was the shot.",
+        "Then we took the body away. On the first graphical check, the tracker side reported a head and the picture showed an empty room. We compared that frame with the empty stage. They matched exactly. We still cannot pin down why that first frame was blank. We changed the check to look at the first draw and again after fresh poses arrived. Both later runs showed the head, with nothing where the legs had been.",
+        "The cameras can now trade places at a keystroke. One can circle while the performer uses both hands. A public still put through the real tracker reached the stage too. How it feels to perform a whole take in front of a laptop is still for the owner to find out."
+      ],
+      "evidence":[{"sourceId":"ledger","locator":"2026-12-31 21:32"},{"sourceId":"stage","locator":"First take and research"},{"sourceId":"evidence","locator":"native"},{"sourceId":"views","locator":"Wide, portrait, rear and face-only panels"}],
+      "capabilities":[{"state":"verified","text":"Local paired Godot launch, independent angles, expression changes and partial visibility using controlled inputs."},{"state":"implemented","text":"Explicit camera selection; physical-device and recording acceptance remain unobserved."}],
+      "images":[{"sourceId":"views","caption":"The same raised arm seen from three positions, then a face with no body observations. A scripted rehearsal on the December stage.","alt":"The original checkered Blender test rig in a green room: front, portrait, rear and floating head."}]
+    },
+    {
+      "id":"missing-hips",
+      "when":"2026-11-08",
+      "heading":"The shoulders were there",
+      "paragraphs":[
+        "Before Godot, an empty Unity room meant two quite different things. Open the scene in the editor and there was almost nothing to see. The room was being built only when the project ran. Saving a room and a clearly untracked mannequin fixed that first surprise.",
+        "The other empty room was harder to explain. The owner could see a face and shoulders in Python. Start the engine and the character disappeared. Sending more face information would not have helped. The rules for drawing the body started at the hips and worked their way up. If the camera cropped out the hips, the head never got a vote.",
+        "The segmented test character could show what was actually there. We let missing parents act as invisible supports and worked out how to keep the head facing the same way on top of them. A shoulder could appear without inventing an elbow. A whole outfit sewn into one mesh was a different problem. We would have to decide which parts of the cloth could stay on screen."
+      ],
+      "evidence":[{"sourceId":"ledger","locator":"2026-11-08, scene inspection, authored studio and partial-input correction"}],
+      "capabilities":[{"state":"verified","text":"Segmented Unity mannequin preserved eligible upper-body regions without visible hips."}]
+    },
+    {
+      "id":"click",
+      "when":"2026-10-16",
+      "heading":"Six pictures and a useless click",
+      "paragraphs":[
+        "The original request sounded like a camera control. The performer would stand in one place and we would pick the angle. But by the time the renderer received a triangle, its corners already had addresses on the screen. There was nowhere to put a camera.",
+        "A new projection got us six different views of one pose. Then the owner clicked the stage and nothing happened. Our checks had handed movement directly to the camera. A real click landed on the picture covering its frame. The frame, underneath, was the only thing listening.",
+        "Binding the picture fixed the click. The next limit was the edge of the screen. The pointer had to come back to the middle without its return trip turning the camera the other way. Once we tried it through the real window, the same small patch of screen could carry a turn all the way around.",
+        "Six pictures had answered whether the mathematics could give us different views. They had not answered whether anyone could actually take the shot."
+      ],
+      "evidence":[{"sourceId":"ledger","locator":"2026-10-16, ghost projection and pointer input"}],
+      "capabilities":[{"state":"verified","text":"Python preview pointer capture and turns in the native window, not a complete occlusion or movie export qualification."}]
+    }
+  ]
+}

@@ -5,10 +5,13 @@ from __future__ import annotations
 import json
 import math
 import queue
+import re
 import threading
 import time
 import tkinter as tk
 from collections import Counter
+from collections.abc import Callable
+from dataclasses import dataclass, replace
 from pathlib import Path
 from tkinter import filedialog, ttk
 from tkinter.scrolledtext import ScrolledText
@@ -22,9 +25,11 @@ from trickroom.assets.motion import MotionOptions
 from trickroom.assets.presentation import camera_batches
 from trickroom.assets.profile import AssetError
 from trickroom.assets.retarget import AvatarInstance
+from trickroom.assets.types import Asset
+from trickroom.bridge.studio import BridgeInput, StudioBridge
 from trickroom.camera import Source
 from trickroom.demo import demo_observation
-from trickroom.face_response import CHANNELS
+from trickroom.face_response import CHANNELS, FaceResponse
 from trickroom.ghostcam import MAX_FOV, MIN_FOV, CameraCommand, GhostCamera
 from trickroom.graphics_worker import GraphicsWorker
 from trickroom.raster import draw_textured
@@ -32,6 +37,108 @@ from trickroom.render import Renderer, StageOptions
 from trickroom.room import camera_room
 from trickroom.runtime import Runtime
 from trickroom.state import Observation
+from trickroom.ui_theme import THEME_NAMES, StudioTheme
+
+IP_INPUT = "IP Webcam / video file"
+LOCAL_INPUT = "Laptop / USB camera"
+
+WORKSPACES = {
+    "Start": (
+        "1. Choose a source and Connect, or try the camera-free demo.",
+        ("01 / INPUT",),
+    ),
+    "Avatar": (
+        "Choose the Studio avatar. External stages have their own characters.",
+        ("02 / BLENDER MODEL",),
+    ),
+    "Motion": (
+        "Tune body motion and facial response. Calibration is session-only.",
+        ("03 / RIG MOTION", "04 / FACE RESPONSE"),
+    ),
+    "Outputs": (
+        "2. Send motion to the stage, open clean output, or adjust the Studio view.",
+        ("09 / UNITY OUTPUT", "05 / PRESENTATION", "08 / GHOST CAMERA"),
+    ),
+    "Debug": (
+        "Inspect detections, not assumed rig accuracy. Raw camera is private opt-in.",
+        ("07 / TRACKING INPUT", "06 / PRIVATE DEBUG WINDOWS"),
+    ),
+}
+WORKSPACE_TITLES = {
+    "Start": "Camera setup",
+    "Avatar": "Your avatar",
+    "Motion": "Motion & expression",
+    "Outputs": "Output studio",
+    "Debug": "Tracking inspector",
+}
+SECTION_TITLES = {
+    "01 / INPUT": "Camera & input",
+    "02 / BLENDER MODEL": "Blender model",
+    "03 / RIG MOTION": "Body motion",
+    "04 / FACE RESPONSE": "Facial response",
+    "05 / PRESENTATION": "Stage appearance",
+    "06 / PRIVATE DEBUG WINDOWS": "Private debug views",
+    "07 / TRACKING INPUT": "Detection details",
+    "08 / GHOST CAMERA": "Fly the camera",
+    "09 / UNITY OUTPUT": "Unity connection",
+}
+SECTION_WORKSPACES = {
+    section: name for name, (_description, sections) in WORKSPACES.items() for section in sections
+}
+PRIMARY_SECTIONS = {
+    "01 / INPUT",
+    "02 / BLENDER MODEL",
+    "03 / RIG MOTION",
+    "05 / PRESENTATION",
+    "07 / TRACKING INPUT",
+    "09 / UNITY OUTPUT",
+}
+CONTROL_ALIASES = {
+    "Camera source": "laptop USB local IP Webcam phone",
+    "Device number": "local laptop USB camera device index",
+    "Rotate input:": "rotation orientation left right 180",
+    "Rig coordinates": "world image",
+    "Animation mode": "live bind clip",
+    "Field of view": "FOV lens",
+    "Loopback port": "localhost TCP connection",
+    "Start Unity output": "stop sender bridge",
+    "Start Godot output": "stop sender bridge",
+    "Jaw gain": "mouth jaw open",
+}
+
+
+@dataclass(frozen=True)
+class ControlLink:
+    section: str
+    label: str
+    widget: tk.Widget
+    keywords: str = ""
+
+
+def matching_controls(controls: tuple[ControlLink, ...], query: str) -> list[ControlLink]:
+    words = query.casefold().split()
+    if not words:
+        return []
+    matches = [
+        control
+        for control in controls
+        if all(
+            word
+            in (
+                f"{control.label} {control.section} {SECTION_WORKSPACES[control.section]} "
+                f"{control.keywords}"
+            ).casefold()
+            for word in words
+        )
+    ]
+    return sorted(
+        matches,
+        key=lambda control: (
+            not all(word in control.label.casefold() for word in words),
+            control.section,
+            control.label,
+        ),
+    )
 
 
 def format_replay_time(seconds: float) -> str:
@@ -43,14 +150,19 @@ def format_replay_time(seconds: float) -> str:
 
 
 class CollapsibleSection(ttk.Frame):
-    def __init__(self, parent, title: str, *, expanded: bool = False) -> None:
+    def __init__(
+        self, parent, title: str, *, expanded: bool = False, theme: StudioTheme | None = None
+    ) -> None:
         super().__init__(parent)
         self.title = title
+        self.theme = theme
         self.expanded = expanded
-        self.header = ttk.Button(self, style="Section.TButton", command=self.toggle, takefocus=True)
+        self.header = ttk.Button(
+            self, style="Section.TButton", command=self.toggle, takefocus=True, compound="left"
+        )
         self.header.pack(fill="x")
         self.header.bind("<Return>", self._toggle_from_keyboard)
-        self.body = ttk.Frame(self, padding=(0, 4, 0, 6))
+        self.body = ttk.Frame(self, padding=(6, 8, 6, 16))
         self.set_expanded(expanded)
 
     def set_expanded(self, expanded: bool) -> None:
@@ -61,11 +173,18 @@ class CollapsibleSection(ttk.Frame):
             ):
                 self.header.focus_set()
         self.expanded = expanded
-        self.header.configure(text=f"{'[-]' if expanded else '[+]'} {self.title}")
+        self.refresh_theme()
         if expanded:
             self.body.pack(fill="x")
         else:
             self.body.pack_forget()
+
+    def refresh_theme(self) -> None:
+        self.header.configure(text=SECTION_TITLES.get(self.title, self.title))
+        if self.theme is not None:
+            self.header.configure(
+                image=self.theme.icon("down" if self.expanded else "right", size=16)
+            )
 
     def toggle(self) -> None:
         self.set_expanded(not self.expanded)
@@ -76,6 +195,9 @@ class CollapsibleSection(ttk.Frame):
 
 
 class Studio:
+    godot_rig: Asset | None = None
+    engine = "Unity"
+
     def __init__(
         self,
         root: tk.Tk,
@@ -94,8 +216,11 @@ class Studio:
         relax_missing: bool = False,
         rig_constraints: bool = True,
         face_response: bool = False,
+        godot_rig: Asset | None = None,
     ) -> None:
         self.root = root
+        self.godot_rig = godot_rig
+        self.engine = "Godot" if godot_rig is not None else "Unity"
         self.models = models
         self.tracking_size = tracking_size
         self.renderer = Renderer()
@@ -124,6 +249,7 @@ class Studio:
         self.exit_code = 0
         self._disconnecting = False
         self._tick_id: str | None = None
+        self._setup_layout_fitted = False
         self._render_tick_id: str | None = None
         self._render_epoch = 0
         self._render_commands = []
@@ -150,7 +276,11 @@ class Studio:
         self._requested_paused: bool | None = None
         self.playback_position = tk.DoubleVar(value=0)
         self.playback_time = tk.StringVar(value="00:00 / --:--")
-        self.source = tk.StringVar(value=source)
+        device = source.strip()
+        local_camera = re.fullmatch(r"\d{1,3}", device) is not None
+        self.camera_input = tk.StringVar(value=LOCAL_INPUT if local_camera else IP_INPUT)
+        self.camera_device = tk.StringVar(value=device if local_camera else "0")
+        self.source = tk.StringVar(value="" if local_camera else source)
         self.username = tk.StringVar()
         self.password = tk.StringVar()
         self.rotation = tk.StringVar(value=rotation)
@@ -162,7 +292,7 @@ class Studio:
         self.smoothing = tk.BooleanVar(value=True)
         self.crop_demo = tk.BooleanVar(value=False)
         self.mode_label = tk.StringVar(value="DEMO / no camera access" if demo else "READY")
-        self.message = tk.StringVar(value="Paste the IP Webcam video URL, then Connect.")
+        self.message = tk.StringVar(value="Choose IP Webcam or laptop/USB camera, then Connect.")
         self.capture_info = tk.StringVar(value="Capture --   /   Inference --")
         self.frame_info = tk.StringVar(value="No input frames")
         self.body_info = tk.StringVar(value="Body: demonstration" if demo else "Body: waiting")
@@ -181,6 +311,13 @@ class Studio:
         self._ghost_pointer: tuple[int, int] | None = None
         self._ghost_captured = False
         self._ghost_clock: float | None = None
+        self._unity_bridge: StudioBridge | None = None
+        self._unity_stopping = False
+        self._unity_input_epoch = 0
+        self._unity_face_barrier = None
+        self._unity_face_defaults = FaceResponse().settings()
+        self.unity_port = tk.StringVar(value="0" if godot_rig is not None else "39570")
+        self.unity_info = tk.StringVar(value=f"OFF / no {self.engine} output.")
         self._configure()
         self._build()
         self.render_worker = GraphicsWorker(self.renderer)
@@ -188,11 +325,8 @@ class Studio:
         self.root.bind("<Escape>", self._escape)
         self.root.bind("<KeyPress>", self._ghost_key_press, add="+")
         self.root.bind("<KeyRelease>", self._ghost_key_release, add="+")
-        # The stage label fills its frame, so pointer events land on the label.
-        # Binding the frame alone never fires.
-        for widget in (self.preview, self.preview_frame):
-            widget.bind("<Button-1>", self._capture_pointer, add="+")
-            widget.bind("<Motion>", self._ghost_motion, add="+")
+        self.preview.bind("<Button-1>", self._capture_pointer, add="+")
+        self.preview.bind("<Motion>", self._ghost_motion, add="+")
         self._tick()
         self._render_tick()
         if avatar is not None:
@@ -201,93 +335,163 @@ class Studio:
             self.root.after(100, self.connect)
 
     def _configure(self) -> None:
-        self.root.title("TrickRoom | Tracking Lab")
+        self.root.title("TrickRoom | Motion Studio")
         screen_w, screen_h = self.root.winfo_screenwidth(), self.root.winfo_screenheight()
-        width, height = min(1380, screen_w - 80), min(920, screen_h - 90)
+        width, height = min(1440, screen_w - 80), min(900, screen_h - 90)
         self.root.geometry(f"{width}x{height}+30+30")
         self.root.minsize(1020, 720)
-        self.root.configure(background="#0a121c")
-        style = ttk.Style(self.root)
-        style.theme_use("clam")
-        style.configure(
-            ".", background="#0e1925", foreground="#dfeaec", font=("Segoe UI", 10), borderwidth=0
+        self.design = StudioTheme(self.root)
+
+    def _fit_setup_layout(self) -> None:
+        if not self.controls_canvas.winfo_ismapped():
+            return
+        minimum_width = 1020
+        if hasattr(self, "settings_shell"):
+            inspector_width = max(
+                350,
+                self.expand_sections_button.winfo_reqwidth()
+                + self.collapse_sections_button.winfo_reqwidth()
+                + 32,
+                self.connect_button.winfo_reqwidth() + self.stop_button.winfo_reqwidth() + 64,
+            )
+            self.settings_shell.configure(width=inspector_width)
+            self.workspace_title.configure(wraplength=inspector_width - 70)
+            self.navigation_caption.configure(
+                wraplength=max(135, self.navigation_panel.winfo_reqwidth() - 24)
+            )
+            minimum_width = min(
+                self.root.winfo_screenwidth() - 80,
+                max(
+                    minimum_width,
+                    self.heading_panel.winfo_reqwidth() + 32,
+                    self.navigation_panel.winfo_reqwidth()
+                    + inspector_width
+                    + self.stage_heading.winfo_reqwidth()
+                    + 80,
+                ),
+            )
+            if minimum_width > self.root.winfo_width():
+                self.root.geometry(f"{minimum_width}x{self.root.winfo_height()}")
+        self.root.update_idletasks()
+        canvas = self.controls_canvas
+        chrome = self.root.winfo_height() - canvas.winfo_height()
+        required = (
+            self.connect_button.winfo_rooty()
+            + self.connect_button.winfo_height()
+            - canvas.winfo_rooty()
+            + 8
         )
-        style.configure("TFrame", background="#0e1925")
-        style.configure("Stage.TFrame", background="#0a121c")
-        style.configure("TLabel", background="#0e1925", foreground="#dfeaec")
-        style.configure("Muted.TLabel", foreground="#91a7b4")
-        style.configure("Title.TLabel", font=("Segoe UI Semibold", 23), foreground="#79efc5")
-        style.configure("Section.TLabel", font=("Segoe UI Semibold", 10), foreground="#79efc5")
-        style.configure(
-            "Section.TButton",
-            font=("Segoe UI Semibold", 10),
-            foreground="#79efc5",
-            background="#172a3a",
-            anchor="w",
-            padding=(8, 7),
-        )
-        style.map("Section.TButton", background=[("active", "#263b4c")])
-        style.configure("Mono.TLabel", font=("Cascadia Mono", 9))
-        style.configure("TButton", padding=(12, 8), background="#263b4c")
-        style.map(
-            "TButton",
-            background=[("active", "#3b586c"), ("disabled", "#182735")],
-            foreground=[("disabled", "#69808d")],
-        )
-        style.configure("Accent.TButton", background="#477c70")
-        style.map("Accent.TButton", background=[("active", "#579683"), ("disabled", "#263b40")])
-        style.configure(
-            "TEntry",
-            fieldbackground="#172a3a",
-            foreground="#eef6f5",
-            insertcolor="#eef6f5",
-            padding=6,
-        )
-        style.configure("TCombobox", fieldbackground="#172a3a", foreground="#eef6f5", padding=4)
-        style.map(
-            "TCombobox",
-            fieldbackground=[("readonly", "#172a3a")],
-            foreground=[("readonly", "#eef6f5")],
-        )
-        style.configure("TCheckbutton", background="#0e1925", foreground="#dfeaec", padding=(0, 2))
-        style.map("TCheckbutton", background=[("active", "#0e1925")])
-        style.configure(
-            "Horizontal.TProgressbar",
-            troughcolor="#1b2e40",
-            background="#79efc5",
-            bordercolor="#1b2e40",
-            lightcolor="#79efc5",
-            darkcolor="#79efc5",
-        )
+        local_required = required
+        if self.camera_input.get() == IP_INPUT:
+            local_required += (
+                self.local_source_fields.winfo_reqheight() - self.ip_source_fields.winfo_height()
+            )
+        available = self.root.winfo_screenheight() - 90
+        minimum = min(available, max(720, chrome + required, chrome + local_required))
+        height = min(available, max(self.root.winfo_height(), chrome + required))
+        self.root.minsize(minimum_width, minimum)
+        self.root.geometry(f"{self.root.winfo_width()}x{height}")
+        self._setup_layout_fitted = True
 
     def _build(self) -> None:
-        shell = ttk.Frame(self.root, padding=18)
+        shell = ttk.Frame(self.root, padding=16, style="App.TFrame")
         shell.pack(fill="both", expand=True)
-        heading = ttk.Frame(shell)
-        heading.pack(fill="x", pady=(0, 14))
-        ttk.Label(heading, text="TRICKROOM", style="Title.TLabel").pack(side="left")
-        ttk.Label(heading, text="  /  THE TRACKING LAB", style="Muted.TLabel").pack(
-            side="left",
-            padx=(8, 0),
-            pady=(9, 0),
+        heading = ttk.Frame(shell, style="App.TFrame")
+        self.heading_panel = heading
+        heading.pack(fill="x", pady=(0, 18))
+        self.brand_icon = ttk.Label(
+            heading, style="App.TLabel", image=self.design.icon("brand", size=42)
         )
-        ttk.Label(heading, textvariable=self.mode_label, style="Section.TLabel").pack(
-            side="right",
-            pady=(9, 0),
+        self.brand_icon.pack(side="left", padx=(0, 12))
+        brand = ttk.Frame(heading, style="App.TFrame")
+        brand.pack(side="left")
+        ttk.Label(brand, text="TrickRoom", style="Title.TLabel").pack(anchor="w")
+        ttk.Label(
+            brand,
+            text="Godot motion capture" if self.godot_rig is not None else "Motion, made visible.",
+            style="AppCaption.TLabel",
+        ).pack(anchor="w")
+        self.theme_buttons = {}
+        for name in ("dark", "light"):
+            button = ttk.Button(
+                heading,
+                text=THEME_NAMES[name],
+                compound="left",
+                style="Quiet.TButton",
+                command=lambda name=name: self.set_theme(name),
+            )
+            button.pack(side="right", padx=(4, 0))
+            self.theme_buttons[name] = button
+        ttk.Button(heading, text="Disconnect", command=self.disconnect, style="Quiet.TButton").pack(
+            side="right", padx=(8, 16)
         )
-        content = ttk.Frame(shell)
+        self.mode_status = ttk.Label(heading, textvariable=self.mode_label, style="Badge.TLabel")
+        self.mode_status.pack(side="right", padx=(8, 0))
+        content = ttk.Frame(shell, style="App.TFrame")
         content.pack(fill="both", expand=True)
-        content.columnconfigure(0, weight=1)
+        content.columnconfigure(0, minsize=148)
+        content.columnconfigure(1, weight=1)
         content.rowconfigure(0, weight=1)
-        self.preview_frame = ttk.Frame(content, style="Stage.TFrame")
-        self.preview_frame.grid(row=0, column=0, sticky="nsew", padx=(0, 18))
+        navigation = ttk.Frame(content, style="App.TFrame")
+        self.navigation_panel = navigation
+        navigation.grid(row=0, column=0, rowspan=2, sticky="nsew", padx=(0, 14))
+        ttk.Label(navigation, text="WORKSPACE", style="AppCaption.TLabel").pack(
+            anchor="w", padx=12, pady=(12, 12)
+        )
+        self.workspace_buttons = {}
+        for name in WORKSPACES:
+            button = ttk.Button(
+                navigation,
+                text=name,
+                compound="left",
+                style="Nav.TButton",
+                command=lambda name=name: self.show_workspace(name),
+            )
+            button.pack(fill="x", pady=(0, 6))
+            self.workspace_buttons[name] = button
+        self.navigation_caption = ttk.Label(
+            navigation,
+            text="One source.\nYour whole performance.",
+            style="AppMuted.TLabel",
+            wraplength=135,
+        )
+        self.navigation_caption.pack(side="bottom", anchor="w", padx=12, pady=16)
+        self.preview_frame = ttk.Frame(content, style="Card.TFrame", padding=10)
+        self.preview_frame.grid(row=0, column=1, sticky="nsew", padx=(0, 14))
+        stage_heading = ttk.Frame(self.preview_frame, padding=(6, 2, 6, 12))
+        self.stage_heading = stage_heading
+        stage_heading.pack(fill="x")
+        ttk.Label(stage_heading, text="Studio preview", style="Section.TLabel").pack(side="left")
+        ttk.Label(stage_heading, text="Synthetic only", style="Caption.TLabel").pack(side="right")
+        telemetry = ttk.Frame(self.preview_frame, padding=(6, 10, 6, 0))
+        telemetry.pack(side="bottom", fill="x")
+        telemetry.columnconfigure(0, weight=1)
+        self.body_summary = ttk.Label(
+            telemetry, textvariable=self.body_info, style="Caption.TLabel"
+        )
+        self.face_summary = ttk.Label(
+            telemetry, textvariable=self.face_info, style="Caption.TLabel"
+        )
+        self.body_summary.grid(row=0, column=0, sticky="ew")
+        self.face_summary.grid(row=1, column=0, sticky="ew", pady=(2, 0))
+        telemetry.bind(
+            "<Configure>",
+            lambda event: [
+                label.configure(wraplength=max(160, event.width - 12))
+                for label in (self.body_summary, self.face_summary)
+            ],
+        )
         self.preview = ttk.Label(self.preview_frame, background="#0a121c", anchor="center")
         self.preview.pack(fill="both", expand=True)
-        self.playback_bar = ttk.Frame(content, padding=(0, 6, 0, 0))
-        self.playback_bar.grid(row=1, column=0, sticky="ew", padx=(0, 18))
+        self.playback_bar = ttk.Frame(content, padding=8, style="Card.TFrame")
+        self.playback_bar.grid(row=1, column=1, sticky="ew", padx=(0, 14))
         self.playback_bar.columnconfigure(1, weight=1)
         self.playback_button = ttk.Button(
-            self.playback_bar, text="Pause", width=8, command=self.toggle_playback
+            self.playback_bar,
+            text="Pause",
+            width=8,
+            command=self.toggle_playback,
+            style="Quiet.TButton",
         )
         self.playback_button.grid(row=0, column=0, padx=(0, 8))
         self.playback_slider = ttk.Scale(
@@ -310,11 +514,72 @@ class Studio:
             self.playback_bar, textvariable=self.playback_time, style="Mono.TLabel", width=19
         ).grid(row=0, column=2, padx=(8, 0))
         self.playback_bar.grid_remove()
-        side_shell = ttk.Frame(content, width=294)
-        side_shell.grid(row=0, column=1, rowspan=2, sticky="ns")
-        side_shell.grid_propagate(False)
+        side_shell = ttk.Frame(content, width=350, style="Card.TFrame", padding=14)
+        self.settings_shell = side_shell
+        side_shell.grid(row=0, column=2, rowspan=2, sticky="nsew")
+        side_shell.pack_propagate(False)
         self.sections: dict[str, CollapsibleSection] = {}
+        inspector_heading = ttk.Frame(side_shell)
+        inspector_heading.pack(fill="x", pady=(2, 12))
+        inspector_heading.columnconfigure(0, weight=1)
+        self.workspace_title = ttk.Label(
+            inspector_heading,
+            text=WORKSPACE_TITLES["Start"],
+            style="Page.TLabel",
+            wraplength=270,
+        )
+        self.workspace_title.grid(row=0, column=0, sticky="w")
+        self.find_button = ttk.Button(
+            inspector_heading,
+            text="Find settings",
+            compound="image",
+            style="Icon.TButton",
+            command=self._focus_control_search,
+        )
+        self.find_button.grid(row=0, column=1, padx=(5, 0))
+        self.find_panel = ttk.Frame(side_shell)
+        search_heading = ttk.Frame(self.find_panel)
+        search_heading.pack(fill="x", pady=(0, 5))
+        self.search_icon = ttk.Label(search_heading, image=self.design.icon("search", size=15))
+        self.search_icon.pack(side="left", padx=(0, 6))
+        ttk.Label(search_heading, text="Find settings", style="Caption.TLabel").pack(side="left")
+        ttk.Label(search_heading, text="Ctrl+F", style="Caption.TLabel").pack(side="right")
+        self.control_query = tk.StringVar()
+        self.control_search_info = tk.StringVar(
+            value="Search names. Your credentials stay private."
+        )
+        self.control_search = ttk.Entry(self.find_panel, textvariable=self.control_query)
+        self.control_search.pack(fill="x", pady=(3, 4))
+        self.control_search.bind("<Down>", self._focus_control_results)
+        self.control_search.bind("<Return>", self._activate_control)
+        self.control_search.bind("<Escape>", self._close_control_search)
+        self.control_result_frame = ttk.Frame(side_shell)
+        self.control_results = tk.Listbox(
+            self.control_result_frame,
+            height=5,
+            exportselection=False,
+            highlightthickness=1,
+            borderwidth=0,
+            activestyle="dotbox",
+            font=(self.design.family, 10),
+        )
+        result_scrollbar = ttk.Scrollbar(
+            self.control_result_frame, command=self.control_results.yview
+        )
+        result_scrollbar.pack(side="right", fill="y")
+        self.control_results.configure(yscrollcommand=result_scrollbar.set)
+        self.control_results.pack(side="left", fill="both", expand=True)
+        self.control_results.bind("<Return>", self._activate_control)
+        self.control_results.bind("<Double-Button-1>", self._activate_control)
+        self.control_results.bind("<Escape>", self._close_control_search)
+        ttk.Label(
+            self.find_panel,
+            textvariable=self.control_search_info,
+            style="Caption.TLabel",
+            wraplength=320,
+        ).pack(fill="x", pady=(0, 6))
         section_actions = ttk.Frame(side_shell)
+        self.section_actions = section_actions
         section_actions.pack(fill="x", pady=(0, 6))
         self.expand_sections_button = ttk.Button(
             section_actions, text="Expand all", command=lambda: self.set_sections_expanded(True)
@@ -324,60 +589,113 @@ class Studio:
             section_actions, text="Collapse all", command=lambda: self.set_sections_expanded(False)
         )
         self.collapse_sections_button.pack(side="left", fill="x", expand=True)
-        scroll_shell = ttk.Frame(side_shell)
-        scroll_shell.pack(fill="both", expand=True)
-        canvas = tk.Canvas(
-            scroll_shell, width=294, background="#0e1925", highlightthickness=0, borderwidth=0
+        self.workspace_notebook = ttk.Notebook(
+            side_shell, takefocus=True, style="Workspace.TNotebook"
         )
-        self.controls_canvas = canvas
-        scrollbar = ttk.Scrollbar(scroll_shell, orient="vertical", command=canvas.yview)
-        canvas.configure(yscrollcommand=scrollbar.set)
-        scrollbar.pack(side="right", fill="y")
-        canvas.pack(side="left", fill="both", expand=True)
-        panel = ttk.Frame(canvas, width=278)
-        canvas.create_window((0, 0), window=panel, anchor="nw", width=276)
-        panel.bind("<Configure>", lambda _event: canvas.configure(scrollregion=canvas.bbox("all")))
-        section_container = panel
+        self.workspace_notebook.pack(fill="both", expand=True)
+        self.workspace_panels: dict[str, ttk.Frame] = {}
+        self.workspace_canvases: dict[str, tk.Canvas] = {}
+        for name in WORKSPACES:
+            page = ttk.Frame(self.workspace_notebook, padding=(0, 8, 0, 0))
+            self.workspace_notebook.add(page, text=name, underline=0)
+            scroll_shell = ttk.Frame(page)
+            scroll_shell.pack(fill="both", expand=True)
+            canvas = tk.Canvas(
+                scroll_shell,
+                width=310,
+                background=self.design.palette.surface,
+                highlightthickness=0,
+                borderwidth=0,
+            )
+            scrollbar = ttk.Scrollbar(scroll_shell, orient="vertical", command=canvas.yview)
+            canvas.configure(yscrollcommand=scrollbar.set)
+            scrollbar.pack(side="right", fill="y")
+            canvas.pack(side="left", fill="both", expand=True)
+            page_panel = ttk.Frame(canvas)
+            window = canvas.create_window((0, 0), window=page_panel, anchor="nw", width=310)
+            canvas.bind(
+                "<Configure>",
+                lambda event, canvas=canvas, window=window: canvas.itemconfigure(
+                    window, width=event.width
+                ),
+            )
+            page_panel.bind(
+                "<Configure>",
+                lambda _event, canvas=canvas: canvas.configure(scrollregion=canvas.bbox("all")),
+            )
+            self.workspace_panels[name] = page_panel
+            self.workspace_canvases[name] = canvas
+        self.controls_canvas = self.workspace_canvases["Start"]
+        self.workspace_notebook.enable_traversal()
+        self.workspace_notebook.bind("<<NotebookTabChanged>>", self._workspace_changed)
+        for number, name in enumerate(WORKSPACES, start=1):
+            self.root.bind(
+                f"<Control-Key-{number}>",
+                lambda _event, name=name: self._workspace_shortcut(name),
+            )
+        for key in ("<Control-f>", "<Control-F>"):
+            self.root.bind(key, self._focus_control_search)
+        panel = self.workspace_panels["Start"]
 
         def section(text: str, *, expanded: bool = False) -> None:
             nonlocal panel
-            group = CollapsibleSection(section_container, text, expanded=expanded)
+            group = CollapsibleSection(
+                self.workspace_panels[SECTION_WORKSPACES[text]],
+                "Godot connection"
+                if text == "09 / UNITY OUTPUT" and self.godot_rig is not None
+                else text,
+                expanded=expanded or text in PRIMARY_SECTIONS,
+                theme=self.design,
+            )
             group.pack(fill="x", pady=(0, 6))
             self.sections[text] = group
             panel = group.body
 
         section("01 / INPUT", expanded=True)
-        ttk.Label(panel, text="IP Webcam URL, device # or video file", style="Muted.TLabel").pack(
+        ttk.Label(panel, text="Camera source", style="Muted.TLabel").pack(anchor="w")
+        self.camera_selector = ttk.Combobox(
+            panel,
+            textvariable=self.camera_input,
+            state="readonly",
+            values=(IP_INPUT, LOCAL_INPUT),
+        )
+        self.camera_selector.pack(fill="x", pady=(3, 5))
+        self.camera_selector.bind("<<ComboboxSelected>>", self.select_camera_input)
+        device_row = ttk.Frame(panel)
+        self.local_source_fields = device_row
+        ttk.Label(device_row, text="Device number", style="Muted.TLabel").pack(side="left")
+        self.camera_device_entry = ttk.Spinbox(
+            device_row, textvariable=self.camera_device, from_=0, to=999, width=5
+        )
+        self.camera_device_entry.pack(side="right")
+        self.camera_device_entry.bind("<Return>", lambda _event: self.connect())
+        ip_fields = ttk.Frame(panel)
+        self.ip_source_fields = ip_fields
+        ttk.Label(ip_fields, text="IP Webcam URL or video file", style="Muted.TLabel").pack(
             anchor="w",
         )
-        self.source_entry = ttk.Entry(panel, textvariable=self.source, show="*")
+        self.source_entry = ttk.Entry(ip_fields, textvariable=self.source, show="*")
         self.source_entry.pack(fill="x", pady=5)
         self.source_entry.bind("<Return>", lambda _event: self.connect())
         show = tk.BooleanVar(value=False)
-        ttk.Checkbutton(
-            panel,
-            text="Reveal source (private; never saved)",
+        self.reveal_source_button = ttk.Checkbutton(
+            ip_fields,
+            text="Reveal source",
             variable=show,
             command=lambda: self.source_entry.configure(
                 show="" if show.get() else "*",
             ),
-        ).pack(anchor="w")
-        auth = ttk.Frame(panel)
-        auth.pack(fill="x", pady=(7, 3))
-        auth.columnconfigure((0, 1), weight=1)
-        ttk.Label(auth, text="Username (optional)", style="Muted.TLabel").grid(row=0, column=0)
-        ttk.Label(auth, text="Password", style="Muted.TLabel").grid(row=0, column=1)
-        ttk.Entry(auth, textvariable=self.username, width=14).grid(
-            row=1,
-            column=0,
-            sticky="ew",
-            padx=(0, 6),
         )
-        ttk.Entry(auth, textvariable=self.password, show="*", width=14).grid(
-            row=1,
-            column=1,
-            sticky="ew",
+        self.reveal_source_button.pack(anchor="w")
+        controls = ttk.Frame(panel)
+        self.input_processing_row = controls
+        controls.pack(fill="x", pady=(8, 3))
+        self.connect_button = ttk.Button(
+            controls, text="Connect", command=self.connect, style="Accent.TButton"
         )
+        self.connect_button.pack(side="left", fill="x", expand=True, padx=(0, 5))
+        self.stop_button = ttk.Button(controls, text="Disconnect", command=self.disconnect)
+        self.stop_button.pack(side="right", fill="x", expand=True)
         row = ttk.Frame(panel)
         row.pack(fill="x", pady=6)
         ttk.Label(row, text="Rotate input:").pack(side="left")
@@ -391,14 +709,16 @@ class Studio:
         ttk.Checkbutton(
             panel, text="Smooth motion (next connection)", variable=self.smoothing
         ).pack(anchor="w")
-        controls = ttk.Frame(panel)
-        controls.pack(fill="x", pady=(8, 3))
-        self.connect_button = ttk.Button(
-            controls, text="Connect", command=self.connect, style="Accent.TButton"
-        )
-        self.connect_button.pack(side="left", fill="x", expand=True, padx=(0, 5))
-        self.stop_button = ttk.Button(controls, text="Disconnect", command=self.disconnect)
-        self.stop_button.pack(side="right", fill="x", expand=True)
+        self.auth_section = CollapsibleSection(panel, "Authentication", theme=self.design)
+        self.auth_section.pack(fill="x", pady=(4, 8))
+        auth = self.auth_section.body
+        auth.columnconfigure((0, 1), weight=1)
+        ttk.Label(auth, text="Username", style="Muted.TLabel").grid(row=0, column=0)
+        ttk.Label(auth, text="Password", style="Muted.TLabel").grid(row=0, column=1)
+        self.username_entry = ttk.Entry(auth, textvariable=self.username, width=14)
+        self.username_entry.grid(row=1, column=0, sticky="ew", padx=(0, 6))
+        self.password_entry = ttk.Entry(auth, textvariable=self.password, show="*", width=14)
+        self.password_entry.grid(row=1, column=1, sticky="ew")
         self.demo_button = ttk.Button(panel, text="Run synthetic demo", command=self.start_demo)
         self.demo_button.pack(fill="x", pady=4)
         ttk.Checkbutton(panel, text="Demo: crop below knees", variable=self.crop_demo).pack(
@@ -419,9 +739,7 @@ class Studio:
             style="Muted.TLabel",
             wraplength=270,
         ).pack(fill="x", pady=(2, 4))
-        ttk.Label(panel, textvariable=self.message, wraplength=270, style="Muted.TLabel").pack(
-            fill="x", pady=(6, 2)
-        )
+        self._camera_input_controls(True)
         section("02 / BLENDER MODEL")
         ttk.Label(panel, textvariable=self.model_info, wraplength=270, style="Muted.TLabel").pack(
             fill="x", pady=(0, 5)
@@ -437,6 +755,7 @@ class Studio:
         ttk.Button(panel, text="Choose mapping profile...", command=self.choose_profile).pack(
             fill="x"
         )
+        ttk.Label(panel, text="Animation mode", style="Muted.TLabel").pack(anchor="w")
         self.model_modes = ttk.Combobox(
             panel, textvariable=self.model_mode, state="readonly", values=("live", "bind")
         )
@@ -496,15 +815,9 @@ class Studio:
             "Vertical gaze",
         )
         for name, label in zip(CHANNELS, labels, strict=True):
-            row = ttk.Frame(panel)
-            row.pack(fill="x")
-            ttk.Label(row, text=f"{label} gain", width=19).pack(side="left")
-            ttk.Scale(
-                row,
-                from_=0.25,
-                to=3,
-                variable=self.face_gains[name],
-            ).pack(side="right", fill="x", expand=True)
+            self._slider_control(
+                panel, f"{label} gain", self.face_gains[name], minimum=0.25, maximum=3
+            )
         ttk.Label(
             panel, textvariable=self.face_response_info, wraplength=270, style="Muted.TLabel"
         ).pack(fill="x", pady=5)
@@ -577,22 +890,16 @@ class Studio:
             wraplength=270,
             style="Muted.TLabel",
         ).pack(fill="x", pady=4)
-        fov_row = ttk.Frame(panel)
-        fov_row.pack(fill="x", pady=3)
-        ttk.Label(fov_row, text="Field of view", width=13).pack(side="left")
-        ttk.Scale(
-            fov_row,
-            from_=MIN_FOV,
-            to=MAX_FOV,
-            variable=self.ghost_fov,
+        self._slider_control(
+            panel,
+            "Field of view",
+            self.ghost_fov,
+            minimum=MIN_FOV,
+            maximum=MAX_FOV,
+            digits=1,
             command=lambda _value: self.apply_ghost_fov(),
-        ).pack(side="right", fill="x", expand=True)
-        speed_row = ttk.Frame(panel)
-        speed_row.pack(fill="x", pady=3)
-        ttk.Label(speed_row, text="Speed m/s", width=13).pack(side="left")
-        ttk.Scale(speed_row, from_=0.5, to=8.0, variable=self.ghost_speed).pack(
-            side="right", fill="x", expand=True
         )
+        self._slider_control(panel, "Speed m/s", self.ghost_speed, minimum=0.5, maximum=8.0)
         ttk.Button(panel, text="Reset view", command=self.reset_ghost_camera).pack(
             fill="x", pady=(6, 2)
         )
@@ -609,16 +916,338 @@ class Studio:
             style="Muted.TLabel",
         ).pack(fill="x", pady=4)
 
-        footer = ttk.Frame(shell)
-        footer.pack(fill="x", pady=(12, 0))
+        section("09 / UNITY OUTPUT")
+        port_row = ttk.Frame(panel)
+        port_row.pack(fill="x", pady=3)
+        ttk.Label(port_row, text="Loopback port").pack(side="left")
+        self.unity_port_entry = ttk.Entry(port_row, textvariable=self.unity_port, width=9)
+        self.unity_port_entry.pack(side="right")
+        self.unity_button = ttk.Button(
+            panel,
+            text=f"Start {self.engine} output",
+            command=self.toggle_unity,
+            style="Accent.TButton",
+        )
+        self.unity_button.pack(fill="x", pady=4)
+        ttk.Button(panel, text="Open tracking debug", command=self.open_tracking_debug).pack(
+            fill="x", pady=3
+        )
+        ttk.Label(panel, textvariable=self.unity_info, wraplength=270, style="Mono.TLabel").pack(
+            fill="x", pady=4
+        )
+        ttk.Label(
+            panel,
+            text="Film in the Godot stage window. The Studio preview is separate. "
+            "Press 1 or 2 in Godot to cut, H to hide controls. Debug opens skeleton + face only."
+            if self.godot_rig is not None
+            else "Open TrickRoomDemo in Unity and press Play. This GUI owns the camera; "
+            "do not also run a CLI producer. Unity uses the technical mannequin, not your "
+            "Studio GLB. Debug opens skeleton + face; raw camera stays off.",
+            wraplength=270,
+            style="Muted.TLabel",
+        ).pack(fill="x", pady=4)
+
+        for name, (_description, titles) in WORKSPACES.items():
+            for title in titles:
+                self.sections[title].pack_forget()
+                self.sections[title].pack(fill="x", pady=(0, 6))
+                # Tk tab traversal follows sibling stacking order.
+                self.sections[title].lift()
+            self._bind_workspace_controls(self.workspace_panels[name])
+        self._control_catalog = self._index_controls()
+        self._control_matches: list[ControlLink] = []
+        self.control_query.trace_add("write", self._refresh_control_results)
+        self.privacy_info = tk.StringVar()
+        self.debug_options["input"].trace_add("write", self._update_privacy_status)
+        self._update_privacy_status()
+        footer = ttk.Frame(shell, style="App.TFrame")
+        footer.pack(side="bottom", fill="x", pady=(12, 0), before=content)
+        self.status_message = ttk.Label(
+            footer, textvariable=self.message, style="AppMuted.TLabel", wraplength=950
+        )
+        self.status_message.pack(fill="x", pady=(0, 7))
+        self.status_message.bind(
+            "<Configure>",
+            lambda event: self.status_message.configure(wraplength=max(320, event.width)),
+        )
+        self.privacy_status = ttk.Label(
+            footer,
+            textvariable=self.privacy_info,
+            style="AppCaption.TLabel",
+            wraplength=950,
+            compound="left",
+        )
+        self.privacy_status.pack(fill="x")
+        self.privacy_status.bind(
+            "<Configure>",
+            lambda event: self.privacy_status.configure(wraplength=max(320, event.width - 30)),
+        )
         ttk.Label(
             footer,
-            text="SYNTHETIC OUTPUT  /  RAW INPUT DEBUG IS PRIVATE OPT-IN  /  ESC: DISCONNECT",
-            style="Mono.TLabel",
-        ).pack(side="left")
-        ttk.Label(
-            footer, text="Built-in + Blender GLB / humanoid profile 1", style="Muted.TLabel"
-        ).pack(side="right")
+            text="Ctrl+1-5  workspace     Ctrl+F  find     Esc  release / disconnect",
+            style="AppCaption.TLabel",
+        ).pack(anchor="e")
+        self.set_theme("light")
+
+    def set_theme(self, name: str) -> None:
+        self.design.apply(name)
+        p = self.design.palette
+        self.brand_icon.configure(image=self.design.icon("brand", size=42))
+        self.search_icon.configure(image=self.design.icon("search", size=15))
+        self.find_button.configure(image=self.design.icon("search", size=16))
+        for choice, button in self.theme_buttons.items():
+            button.configure(
+                image=self.design.icon("sun" if choice == "light" else "moon", size=17),
+                style="SelectedTheme.TButton" if name == choice else "Quiet.TButton",
+            )
+        for canvas in self.workspace_canvases.values():
+            canvas.configure(background=p.surface)
+        for section in self.sections.values():
+            section.refresh_theme()
+        self.auth_section.refresh_theme()
+        self.control_results.configure(
+            background=p.subtle,
+            foreground=p.text,
+            selectbackground=p.accent_soft,
+            selectforeground=p.text,
+            highlightbackground=p.border,
+            highlightcolor=p.accent,
+        )
+        self._refresh_workspace_navigation(self.workspace_notebook.tab("current", "text"))
+        self._update_privacy_status()
+
+    def _refresh_workspace_navigation(self, name: str) -> None:
+        for workspace, button in getattr(self, "workspace_buttons", {}).items():
+            button.configure(
+                image=self.design.icon(workspace, selected=workspace == name),
+                style="SelectedNav.TButton" if workspace == name else "Nav.TButton",
+            )
+        if hasattr(self, "workspace_title"):
+            self.workspace_title.configure(text=WORKSPACE_TITLES[name])
+
+    def _numeric_readout(self, parent, variable: tk.DoubleVar, *, digits: int = 2) -> ttk.Label:
+        text = tk.StringVar()
+
+        def refresh(*_args):
+            text.set(f"{variable.get():.{digits}f}")
+
+        variable.trace_add("write", refresh)
+        refresh()
+        return ttk.Label(parent, textvariable=text, width=5, style="Mono.TLabel")
+
+    def _slider_control(
+        self,
+        parent: ttk.Frame,
+        text: str,
+        variable: tk.DoubleVar,
+        *,
+        minimum: float,
+        maximum: float,
+        digits: int = 2,
+        command: Callable[[str], None] | None = None,
+    ) -> None:
+        row = ttk.Frame(parent)
+        row.pack(fill="x", pady=(2, 6))
+        row.columnconfigure(0, weight=1)
+        ttk.Label(row, text=text, wraplength=210).grid(row=0, column=0, sticky="w")
+        self._numeric_readout(row, variable, digits=digits).grid(row=0, column=1, sticky="e")
+        ttk.Scale(row, from_=minimum, to=maximum, variable=variable, command=command).grid(
+            row=1, column=0, columnspan=2, sticky="ew", pady=(2, 0)
+        )
+
+    def _workspace_changed(self, _event=None) -> None:
+        name = self.workspace_notebook.tab("current", "text")
+        self.controls_canvas = self.workspace_canvases[name]
+        self._refresh_workspace_navigation(name)
+        self.release_pointer()
+
+    def show_workspace(self, name: str) -> None:
+        self.workspace_notebook.select(tuple(WORKSPACES).index(name))
+        self._workspace_changed()
+
+    def _workspace_shortcut(self, name: str) -> str:
+        self.show_workspace(name)
+        self.workspace_notebook.focus_set()
+        return "break"
+
+    def _bind_workspace_controls(self, widget: tk.Widget) -> None:
+        widget.bind("<MouseWheel>", self._scroll_controls, add="+")
+        if isinstance(
+            widget,
+            ttk.Entry | ttk.Combobox | ttk.Spinbox | ttk.Scale | ttk.Button | ttk.Checkbutton,
+        ):
+            widget.bind(
+                "<FocusIn>",
+                lambda _event, widget=widget: self.root.after_idle(
+                    lambda: self._ensure_control_visible(widget)
+                ),
+                add="+",
+            )
+        for child in widget.winfo_children():
+            self._bind_workspace_controls(child)
+
+    def _scroll_controls(self, event) -> str:
+        if event.delta:
+            self.controls_canvas.yview_scroll(-int(math.copysign(1, event.delta)) * 3, "units")
+        return "break"
+
+    def _ensure_control_visible(self, widget: tk.Widget) -> None:
+        if not widget.winfo_exists() or not widget.winfo_ismapped():
+            return
+        name = self.workspace_notebook.tab("current", "text")
+        panel = self.workspace_panels[name]
+        canvas = self.workspace_canvases[name]
+        ancestor, top = widget, 0
+        while ancestor is not panel:
+            top += ancestor.winfo_y()
+            ancestor = ancestor.master
+            if ancestor is None:
+                return
+        bounds = canvas.bbox("all")
+        if bounds is None:
+            return
+        total = max(1, bounds[3])
+        visible_top = canvas.yview()[0] * total
+        bottom = top + widget.winfo_height()
+        if top < visible_top:
+            canvas.yview_moveto(max(0, top - 8) / total)
+        elif bottom > visible_top + canvas.winfo_height():
+            canvas.yview_moveto((bottom + 8 - canvas.winfo_height()) / total)
+
+    def _index_controls(self) -> tuple[ControlLink, ...]:
+        controls = []
+
+        def collect(widget: tk.Widget, section: str):
+            if isinstance(widget, ttk.Label | ttk.Button | ttk.Checkbutton):
+                # A textvariable may resolve to a private value; never read its text.
+                dynamic = "textvariable" in widget.keys() and widget.cget("textvariable")
+                if not dynamic:
+                    label = str(widget.cget("text")).strip()
+                    if label and len(label) <= 64 and "\n" not in label:
+                        controls.append(
+                            ControlLink(section, label, widget, CONTROL_ALIASES.get(label, ""))
+                        )
+            for child in widget.winfo_children():
+                collect(child, section)
+
+        for title, section in self.sections.items():
+            label = title.split(" / ", 1)[1].replace("UNITY", self.engine.upper())
+            controls.append(ControlLink(title, label, section.header))
+            collect(section.body, title)
+        return tuple(controls)
+
+    def _refresh_control_results(self, *_args) -> None:
+        query = self.control_query.get()
+        self._control_matches = matching_controls(self._control_catalog, query)
+        self.control_results.delete(0, "end")
+        for control in self._control_matches:
+            self.control_results.insert(
+                "end", f"{SECTION_WORKSPACES[control.section]} / {control.label}"
+            )
+        if query.strip():
+            self.find_panel.pack(fill="x", before=self.section_actions)
+            self.control_result_frame.pack(fill="x", pady=(0, 5), before=self.section_actions)
+            if self._control_matches:
+                self.control_results.selection_set(0)
+            self.control_search_info.set(
+                f"{len(self._control_matches)} matches. Enter jumps; it never runs an action."
+                if self._control_matches
+                else "No matching control. Try camera, Unity, jaw or debug."
+            )
+        else:
+            self.control_result_frame.pack_forget()
+            self.control_search_info.set("Search labels, never source or auth values.")
+
+    def _focus_control_search(self, _event=None) -> str:
+        self.find_panel.pack(fill="x", before=self.section_actions)
+        self.root.update_idletasks()
+        self.release_pointer()
+        self.control_search.focus_set()
+        self.control_search.selection_range(0, "end")
+        return "break"
+
+    def _focus_control_results(self, _event=None) -> str:
+        if self._control_matches:
+            self.control_results.focus_set()
+        return "break"
+
+    def _close_control_search(self, _event=None) -> str:
+        self.control_query.set("")
+        self.control_search.focus_set()
+        return "break"
+
+    def _activate_control(self, _event=None) -> str:
+        selected = self.control_results.curselection()
+        if selected and self._control_matches:
+            self.reveal_control(self._control_matches[selected[0]])
+        return "break"
+
+    def reveal_control(self, control: ControlLink) -> None:
+        self.control_query.set("")
+        finder = getattr(self, "find_panel", None)
+        if finder is not None:
+            finder.pack_forget()
+        self.show_workspace(SECTION_WORKSPACES[control.section])
+        section = self.sections[control.section]
+        section.set_expanded(True)
+        auth = getattr(self, "auth_section", None)
+        if (
+            auth is not None
+            and self.camera_input.get() == IP_INPUT
+            and str(control.widget).startswith(str(auth) + ".")
+        ):
+            auth.set_expanded(True)
+        self.root.update_idletasks()
+        widget = control.widget
+        if not widget.winfo_ismapped():
+            if finder is not None:
+                finder.pack(fill="x", before=self.section_actions)
+            section.header.focus_set()
+            self.control_search_info.set(
+                "IP fields are hidden for laptop input. Choose IP Webcam on Start "
+                "(disconnect first if active)."
+            )
+            return
+        self._ensure_control_visible(widget)
+        target = widget
+        if isinstance(widget, ttk.Label):
+            siblings = widget.master.winfo_children()
+            following = siblings[siblings.index(widget) + 1 :]
+            if widget.winfo_manager() == "grid":
+                column = widget.grid_info()["column"]
+                following = [
+                    sibling
+                    for sibling in following
+                    if sibling.winfo_manager() == "grid" and sibling.grid_info()["column"] == column
+                ]
+            target = next(
+                (
+                    sibling
+                    for sibling in following
+                    if isinstance(sibling, ttk.Entry | ttk.Combobox | ttk.Spinbox | ttk.Scale)
+                ),
+                section.header,
+            )
+        if isinstance(target, ttk.Widget) and target.instate(["disabled"]):
+            if finder is not None:
+                finder.pack(fill="x", before=self.section_actions)
+            target = section.header
+            self.control_search_info.set("Control found; locked while its operation is active.")
+        target.focus_set()
+
+    def _update_privacy_status(self, *_args) -> None:
+        self.privacy_info.set(
+            "RAW DEBUG ON  /  Private camera window is visible."
+            if self.debug_options["input"].get()
+            else "RAW CAMERA DEBUG OFF  /  Camera pixels never enter outputs."
+        )
+        if hasattr(self, "privacy_status"):
+            self.privacy_status.configure(
+                style="Warning.TLabel"
+                if self.debug_options["input"].get()
+                else "AppCaption.TLabel",
+                image=self.design.icon("shield", size=16),
+            )
 
     # --- ghost camera -----------------------------------------------------
     # Input is collected here and handed to the camera as an abstract command.
@@ -655,7 +1284,16 @@ class Studio:
             return
         key = (event.keysym or "").lower()
         if key in self.MOVE_KEYS and not isinstance(
-            self.root.focus_get(), ttk.Entry | tk.Entry | ttk.Scale
+            self.root.focus_get(),
+            ttk.Entry
+            | tk.Entry
+            | ttk.Scale
+            | ttk.Spinbox
+            | ttk.Combobox
+            | ttk.Notebook
+            | tk.Listbox
+            | ttk.Button
+            | ttk.Checkbutton,
         ):
             self._ghost_keys.add(key)
 
@@ -784,8 +1422,12 @@ class Studio:
     def set_sections_expanded(self, expanded: bool) -> None:
         for section in self.sections.values():
             section.set_expanded(expanded)
+        if hasattr(self, "auth_section"):
+            self.auth_section.set_expanded(expanded)
         if not expanded:
-            self.controls_canvas.yview_moveto(0)
+            canvases = getattr(self, "workspace_canvases", {"current": self.controls_canvas})
+            for canvas in canvases.values():
+                canvas.yview_moveto(0)
 
     def choose_profile(self) -> None:
         path = filedialog.askopenfilename(
@@ -949,8 +1591,9 @@ class Studio:
             window,
             width=86,
             height=30,
-            background="#0e1925",
-            foreground="#dfeaec",
+            background=self.design.palette.surface,
+            foreground=self.design.palette.text,
+            insertbackground=self.design.palette.text,
             font=("Cascadia Mono", 10),
         )
         text.pack(fill="both", expand=True)
@@ -964,6 +1607,39 @@ class Studio:
             self.message.set("Disconnect and wait for shutdown before changing the source.")
             return False
         return True
+
+    def _camera_input_controls(self, idle: bool) -> None:
+        local = self.camera_input.get() == LOCAL_INPUT
+        if hasattr(self, "local_source_fields"):
+            hidden = self.ip_source_fields if local else self.local_source_fields
+            visible = self.local_source_fields if local else self.ip_source_fields
+            hidden.pack_forget()
+            visible.pack(fill="x", pady=(3, 5), before=self.input_processing_row)
+        if hasattr(self, "auth_section"):
+            if local:
+                self.auth_section.pack_forget()
+            else:
+                self.auth_section.pack(fill="x", pady=(4, 8), before=self.demo_button)
+        self.camera_selector.configure(state="readonly" if idle else "disabled")
+        self.camera_device_entry.configure(state="normal" if idle and local else "disabled")
+        for widget in (
+            self.source_entry,
+            self.reveal_source_button,
+            self.username_entry,
+            self.password_entry,
+        ):
+            widget.configure(state="normal" if idle and not local else "disabled")
+
+    def select_camera_input(self, _event=None) -> None:
+        idle = self._can_change_source()
+        self._camera_input_controls(idle)
+        if idle:
+            self.message.set(
+                "Local camera selected. Device 0 is usually built-in; choose another number "
+                "for a USB camera. Press Connect to open it."
+                if self.camera_input.get() == LOCAL_INPUT
+                else "Paste the IP Webcam video URL or choose a recording, then Connect."
+            )
 
     def choose_test_video(self) -> None:
         if not self._can_change_source():
@@ -1009,7 +1685,17 @@ class Studio:
         if not self._can_change_source():
             return
         try:
-            source = Source.parse(self.source.get(), self.username.get(), self.password.get())
+            if self.camera_input.get() == LOCAL_INPUT:
+                try:
+                    source = Source.parse(self.camera_device.get())
+                except ValueError as error:
+                    raise ValueError("Use a local camera device number from 0 to 999.") from error
+                if source.kind != "device":
+                    raise ValueError("Use a local camera device number from 0 to 999.")
+            elif self.camera_input.get() == IP_INPUT:
+                source = Source.parse(self.source.get(), self.username.get(), self.password.get())
+            else:
+                raise ValueError("Choose IP Webcam / video file or Laptop / USB camera.")
         except ValueError as error:
             self.message.set(str(error))
             return
@@ -1025,14 +1711,19 @@ class Studio:
     ) -> None:
         if source.kind == "file":
             self._test_video = Path(source.location)
+        if hasattr(self, "camera_input"):
+            self.camera_input.set(LOCAL_INPUT if source.kind == "device" else IP_INPUT)
+            if source.kind == "device":
+                self.camera_device.set(str(source.location))
         if preserve_face_calibration:
             self._reset_seek_presentation()
         else:
-            self._render_command(self.renderer.reset_motion)
+            self._unity_face_barrier = self._render_command(self.renderer.reset_motion)
         self._scrubbing = False
         self._pending_seek = None
         self._requested_paused = paused
         self.demo = False
+        self._unity_input_epoch = getattr(self, "_unity_input_epoch", 0) + 1
         self.runtime = Runtime(
             source,
             self.models,
@@ -1243,6 +1934,8 @@ class Studio:
                 self.playback_time.set(label)
 
     def _connection_buttons(self, idle: bool) -> None:
+        if hasattr(self, "camera_selector"):
+            self._camera_input_controls(idle)
         self.connect_button.configure(state="normal" if idle else "disabled")
         self.demo_button.configure(state="normal" if idle else "disabled")
         self.video_button.configure(state="normal" if idle else "disabled")
@@ -1269,7 +1962,7 @@ class Studio:
             return
         self.runtime = None
         self._clear_debug_frames()
-        self._render_command(self.renderer.reset_motion)
+        self._unity_face_barrier = self._render_command(self.renderer.reset_motion)
         self.demo = True
         self._demo_start = time.perf_counter()
         self._connection_buttons(True)
@@ -1360,6 +2053,120 @@ class Studio:
         if self.runtime is not None and not self._disconnecting:
             return self.runtime.observation
         return None
+
+    def open_tracking_debug(self) -> None:
+        for name in ("skeleton", "face"):
+            self.debug_options[name].set(True)
+            self.toggle_debug(name)
+
+    def toggle_unity(self) -> None:
+        if self._unity_bridge is not None:
+            self._unity_bridge.close()
+            self._unity_stopping = True
+            self.unity_button.configure(state="disabled")
+            self.unity_info.set(f"Stopping {self.engine} output; camera/debug stay independent.")
+            return
+        try:
+            value = self.unity_port.get().strip()
+            if not re.fullmatch(r"\d{1,5}", value):
+                raise ValueError(f"Use a {self.engine} port number from 1 to 65535.")
+            if self.godot_rig is not None:
+                self._unity_bridge = StudioBridge(int(value), godot_rig=self.godot_rig)
+                self.unity_port.set(str(self._unity_bridge.port))
+            else:
+                self._unity_bridge = StudioBridge(int(value))
+        except (OSError, ValueError, RuntimeError) as error:
+            self.unity_info.set(
+                f"Cannot start {self.engine} output. Port may be busy: "
+                "stop the CLI/other GUI producer."
+                if isinstance(error, OSError)
+                else str(error)
+            )
+            return
+        self._unity_stopping = False
+        self.unity_button.configure(text=f"Stop {self.engine} output")
+        self.unity_port_entry.configure(state="disabled")
+        self._update_unity(time.perf_counter())
+
+    def _update_unity(self, now: float) -> None:
+        bridge = getattr(self, "_unity_bridge", None)
+        if bridge is None:
+            return
+        if not bridge.alive:
+            self.unity_info.set(bridge.status.error or f"OFF / {self.engine} output stopped.")
+            self._unity_bridge = None
+            self._unity_stopping = False
+            self.unity_button.configure(text=f"Start {self.engine} output", state="normal")
+            if self.godot_rig is None:
+                self.unity_port_entry.configure(state="normal")
+            return
+        if self._unity_stopping:
+            return
+        runtime = self.runtime
+        connected = runtime is not None and not self._disconnecting
+        active = connected and runtime.status.state not in ("ERROR", "ENDED", "PAUSED")
+        state = self._observation(now) if self.demo or active else None
+        kind = 1 if self.demo else 2 if connected and runtime.camera.source.kind == "file" else 3
+        key = (
+            ("demo", round(self._demo_start * 1_000_000_000))
+            if self.demo
+            else ("input", getattr(self, "_unity_input_epoch", id(runtime)))
+            if connected
+            else ("idle", 0)
+        )
+        barrier = getattr(self, "_unity_face_barrier", None)
+        resetting = barrier is not None and (
+            not barrier.done() or barrier.cancelled() or barrier.exception() is not None
+        )
+        settings = None if resetting else self.render_worker.status.face_settings
+        if settings is None:
+            settings = getattr(self, "_unity_face_defaults", None) or FaceResponse().settings()
+        settings = replace(
+            settings,
+            enabled=self.face_shaping.get(),
+            gains=tuple(variable.get() for variable in self.face_gains.values()),
+        )
+        bridge.publish(
+            BridgeInput(
+                key,
+                kind,
+                state,
+                MotionOptions(
+                    enabled=self.rig_motion.get(),
+                    space=self.rig_space.get(),
+                    interpolation_delay=0,
+                    relax_missing=False,
+                    constrain_limbs=self.rig_constraints.get(),
+                ),
+                settings,
+            )
+        )
+        status = bridge.status
+        fresh = (
+            state is not None
+            and state.age(now) <= 0.6
+            and status.kind == kind
+            and now - status.sent_at <= 0.6
+        )
+        mode = (
+            "SYNTHETIC"
+            if kind == 1
+            else "REPLAY"
+            if kind == 2
+            else "LIVE"
+            if active
+            else "NO INPUT"
+        )
+        total = len(self.godot_rig.nodes) if self.godot_rig is not None else 21
+        text = (
+            f"{status.connection} / {mode}\n"
+            f"127.0.0.1:{bridge.port} / requests served {status.packets}\n"
+            f"Last sent rig {status.valid_nodes if fresh else 0}/{total} / "
+            f"face {'available' if fresh and status.face_valid else 'unavailable'}\n"
+            f"Paused/stale/disconnected input hides the {self.engine} actor."
+        )
+        if self.unity_info.get() != text:
+            self.unity_info.set(text)
 
     def _render_command(self, action):
         self._render_epoch += 1
@@ -1521,6 +2328,8 @@ class Studio:
 
     def _tick(self) -> None:
         now = time.perf_counter()
+        if not getattr(self, "_setup_layout_fitted", True) and not self._closing:
+            self._fit_setup_layout()
         self._advance_ghost_camera(now)
         if self._closing:
             if self.render_worker.error is not None:
@@ -1528,8 +2337,10 @@ class Studio:
             if self.runtime is not None and self.runtime.status.forced_shutdown:
                 self.exit_code = 2
             loading = (
-                self._model_thread is not None and self._model_thread.is_alive()
-            ) or self.render_worker.alive
+                (self._model_thread is not None and self._model_thread.is_alive())
+                or self.render_worker.alive
+                or (getattr(self, "_unity_bridge", None) is not None and self._unity_bridge.alive)
+            )
             if (self.runtime is None or not self.runtime.alive) and not loading:
                 self.root.destroy()
             elif now - self._shutdown_started > 6.0:
@@ -1566,6 +2377,7 @@ class Studio:
                 else "Disconnected. No camera is active."
             )
         self._update_playback()
+        self._update_unity(now)
         self._expire_displayed(now)
         if now - self._last_telemetry > 0.2:
             self._update_telemetry(self._observation(now), now)
@@ -1592,9 +2404,9 @@ class Studio:
             self.skeleton.get(),
             self.grid.get(),
             self.detail.get() if preview else False,
-            preview,
+            False,
         )
-        window = self.preview_frame if preview else self._output_window
+        window = self.preview if preview else self._output_window
         w = max(320, min(2560, window.winfo_width()))
         h = max(240, min(1600, window.winfo_height()))
         demo = self.demo
@@ -1633,7 +2445,9 @@ class Studio:
         graphics = self.render_worker.status
         self.face_response_info.set(graphics.face_message)
         frame = graphics.frame
-        if not graphics.imported:
+        if self.godot_rig is not None and not graphics.imported:
+            self.motion_info.set("Rig controls drive Godot. Missing regions always hide there.")
+        elif not graphics.imported:
             self.motion_info.set("Built-in: measured parts. Rig controls apply to imported GLBs.")
         elif graphics.preview:
             self.motion_info.set("Bind/clip preview: live rig controls inactive.")
@@ -1729,6 +2543,8 @@ class Studio:
         if self._closing:
             return
         self._closing = True
+        if getattr(self, "_unity_bridge", None) is not None:
+            self._unity_bridge.close()
         self.render_worker.close()
         if self._render_tick_id is not None:
             self.root.after_cancel(self._render_tick_id)

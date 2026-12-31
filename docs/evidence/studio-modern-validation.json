@@ -1,0 +1,441 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-11-09T00:08:04.521042+05:30",
+  "workstream": "33_STUDIO_VISUAL_DESIGN.todo",
+  "evidence_class": "Native Windows authored demo and image-free Runtime fixtures; not physical-camera evidence.",
+  "functional_engineering_passed": true,
+  "performance_signoff_passed": false,
+  "owner_visual_usability_approval": false,
+  "source_sha256_at_publication": {
+    "src\\trickroom\\ui_theme.py": "1158c5e83d02cd66dd97ef0b1e35933850f50478e68e14309b3d6eb433c7469d",
+    "src\\trickroom\\studio.py": "8c7815628242840af9e3c2a70b4fd6d34e9f1ea1fc7a8ea2b41d0722350b4daa",
+    "tests\\test_studio_workspaces.py": "ac5c74fd9fb65215d30827d73f753e6a411f07b28317e8d0078e8a0429a301a2",
+    "tests\\test_studio_responsiveness.py": "9c3e865b0a370bd345c002d5942e9f963fae173e4fe5a4f37e583757a3a8ace0",
+    "tools\\check_studio.py": "a21e3d4b80e1d7ba980669ad1d2f24e0dfb4d1f1b26e8c8842d078025c0897d8",
+    "tools\\check_studio_theme_performance.py": "6757c6da56c994df8b3fecb9f8f112be13dc3fb1c769de360c4bb32fa90a268d",
+    "tools\\check_studio_unity.py": "669f4653612bfcd0810acc58423d8e6923ff57d8cd38961c02a97c705b24c8ac"
+  },
+  "source_hash_limit": "Publication snapshot; source was unchanged after the final native/performance qualification. Historical optimization reports are not current-source results.",
+  "focused_python_tests": {
+    "cases": 30,
+    "passed": true,
+    "classes": [
+      "tests.test_studio_responsiveness",
+      "tests.test_studio_workspaces"
+    ],
+    "report_path": ".local\\ui-modern-final-focused.xml",
+    "report_sha256": "7f1f947a3e05edca35445923b7f7bebc9545abe5fbfe6396b94b6ce24cb9c06e"
+  },
+  "ruff": {
+    "passed": true,
+    "files_checked": 5,
+    "report_path": ".local\\ui-modern-final-ruff.log",
+    "report_sha256": "595cf75d1d4610495bdfac9f8fcbc417d5c505790f0bc7ad7fc3c3a26df6bccc"
+  },
+  "native_check_names": [
+    "native-window-render",
+    "demo-labelled-no-camera",
+    "cropped-body-status",
+    "presentation-controls",
+    "reference-avatar-defaults-and-optional-diagnostics",
+    "perspective-room-toggle",
+    "clean-output-window",
+    "invalid-source-no-camera",
+    "disconnect",
+    "restart-demo",
+    "actual-model-synthetic-replay-and-eof-controls",
+    "recorded-video-picker-and-labelled-test-view",
+    "replay-last-video-with-new-worker",
+    "all-nine-sections-and-five-native-workspaces",
+    "control-finder-static-labels-and-source-auth-exclusion",
+    "discovery-never-selects-source-or-runs-action",
+    "hidden-IP-field-guidance-and-password-focus",
+    "search-shortcuts-do-not-steer-camera-or-disconnect",
+    "numeric-gain-focus-and-preserved-value",
+    "source-specific-fields-with-no-camera-opened",
+    "persistent-session-and-body-face-status",
+    "persistent-raw-debug-opt-in-indicator",
+    "bulk-collapse-and-minimum-window-scroll-bounds",
+    "section-keyboard-and-focus-behavior",
+    "collapsed-controls-preserve-values-and-active-replay",
+    "workspace-navigation-and-discovery-preserve-active-replay",
+    "folding-debug-controls-keeps-open-windows",
+    "compact-native-control-geometry",
+    "connection-visible-normal-and-minimum",
+    "native-dropdown-and-spinbox-pointer-bindings",
+    "native-rounded-slider-pointer-binding",
+    "light-dark-switch-preserves-demo-and-active-replay",
+    "optional-auth-disclosure-and-masked-fields",
+    "progressive-control-finder-and-keyboard-reveal",
+    "close"
+  ],
+  "native_ui": [
+    {
+      "report_path": ".local\\ui-modern-final-normal\\studio-report.json",
+      "report_sha256": "10ea9c85f6df301a9b3cc71933f9f9904fb32822929e9a4587ab579927167f06",
+      "check_groups": 35,
+      "passed": true,
+      "callback_errors": [],
+      "owner_camera_opened": false,
+      "startup_scale_multiplier": 1.0,
+      "initial_tk_scaling": 1.3333333333333333,
+      "native_font_linespace": 17,
+      "initial_window_geometry": "1440x900+30+30",
+      "minimum_window_geometry": "1020x720+30+30",
+      "native_control_heights": {
+        "connect": 25,
+        "source": 19,
+        "navigation": 28
+      },
+      "dark_preview_green_pixels": 83869
+    },
+    {
+      "report_path": ".local\\ui-modern-final-scale15\\studio-report.json",
+      "report_sha256": "2ba74343b2b485f8307650f40fc044a8b87c2de160cf997d48dd2988b2785d6b",
+      "check_groups": 35,
+      "passed": true,
+      "callback_errors": [],
+      "owner_camera_opened": false,
+      "startup_scale_multiplier": 1.5,
+      "initial_tk_scaling": 1.3333333333333333,
+      "native_font_linespace": 28,
+      "initial_window_geometry": "1440x900+30+30",
+      "minimum_window_geometry": "1020x720+30+30",
+      "native_control_heights": {
+        "connect": 36,
+        "source": 29,
+        "navigation": 36
+      },
+      "dark_preview_green_pixels": 77507
+    },
+    {
+      "report_path": ".local\\ui-modern-final-scale2\\studio-report.json",
+      "report_sha256": "672a8c92a9822d7c2836faead9d3aad2f243c3aa881dd630cb8e363610986685",
+      "check_groups": 35,
+      "passed": true,
+      "callback_errors": [],
+      "owner_camera_opened": false,
+      "startup_scale_multiplier": 2.0,
+      "initial_tk_scaling": 1.3333333333333333,
+      "native_font_linespace": 37,
+      "initial_window_geometry": "1440x900+30+30",
+      "minimum_window_geometry": "1289x873+30+30",
+      "native_control_heights": {
+        "connect": 45,
+        "source": 36,
+        "navigation": 46
+      },
+      "dark_preview_green_pixels": 69442
+    }
+  ],
+  "performance": {
+    "cached_switch_scope": "Each run alternates light and dark three times. The run label identifies initial theme, not isolated switch direction; short samples do not establish why the sequences differ.",
+    "report_path": ".local\\ui-modern-performance-final.json",
+    "report_sha256": "f523c7a625d8b1a7dc61a409c319be4d34958fdf905ba464a6dd8731e445cddd",
+    "steady_state_budgets_passed": {
+      "light": true,
+      "dark": true
+    },
+    "result": {
+      "baseline_commit": "aa1f1547e491acf4786bb51ee6863905b3313ac8",
+      "baseline_studio_sha256": "a2ecc23fcd95993455b1c84d11c719984c46ba907e1c13407e7bbde32cf2106c",
+      "input": "Authored demo only; no capture, inference, raw media or recording.",
+      "limits": "Same drawable size and current renderer for both shells; native Windows synthetic heartbeat, not physical input latency, live inference or an absolute maximum-FPS proof.",
+      "budgets": {
+        "tk_update_p95_ms": 7.745849999948404,
+        "heartbeat_p95_ms": 50,
+        "cached_theme_switch_p95_ms": 50,
+        "minimum_renderer_calls_per_second": 18.75164607845774
+      },
+      "runs": [
+        {
+          "theme": "legacy",
+          "viewport_pixels": [
+            720,
+            520
+          ],
+          "sample_seconds": 4.002315300000191,
+          "tk_update_ms": {
+            "median": 0.03264999759267084,
+            "p95": 5.745849999948404,
+            "max": 10.357099999964703
+          },
+          "heartbeat_lateness_ms": {
+            "median": 1.6939499982981943,
+            "p95": 4.808344993580247,
+            "max": 7.630499996594153
+          },
+          "avatar_render_ms": {
+            "median": 10.839200003829319,
+            "p95": 13.513689997489564,
+            "max": 13.926100000389852
+          },
+          "completed_renderer_calls": 79,
+          "renderer_calls_per_second": 19.7385748194292,
+          "callback_errors": []
+        },
+        {
+          "theme": "light",
+          "viewport_pixels": [
+            720,
+            520
+          ],
+          "sample_seconds": 4.0003060000017285,
+          "tk_update_ms": {
+            "median": 0.028299997211433947,
+            "p95": 4.805485001634226,
+            "max": 8.912299999792594
+          },
+          "heartbeat_lateness_ms": {
+            "median": 1.8477999983588234,
+            "p95": 5.43271999740682,
+            "max": 7.790499999828171
+          },
+          "avatar_render_ms": {
+            "median": 7.7597499985131435,
+            "p95": 10.962749996906497,
+            "max": 11.458200002380181
+          },
+          "completed_renderer_calls": 82,
+          "renderer_calls_per_second": 20.49843186995309,
+          "callback_errors": [],
+          "cached_theme_switch_ms": {
+            "median": 53.534800001216354,
+            "p95": 60.46412499745202,
+            "max": 61.1397999964538
+          },
+          "theme_assets_reused": true,
+          "responsiveness_budget_passed": false
+        },
+        {
+          "theme": "dark",
+          "viewport_pixels": [
+            720,
+            520
+          ],
+          "sample_seconds": 4.0054827999992995,
+          "tk_update_ms": {
+            "median": 0.022700005501974374,
+            "p95": 4.339899998740293,
+            "max": 9.204599999065977
+          },
+          "heartbeat_lateness_ms": {
+            "median": 1.7148000006272923,
+            "p95": 4.4783550016290965,
+            "max": 5.76349999755621
+          },
+          "avatar_render_ms": {
+            "median": 7.027899999229703,
+            "p95": 8.714875002260671,
+            "max": 9.16750000033062
+          },
+          "completed_renderer_calls": 82,
+          "renderer_calls_per_second": 20.471939113061314,
+          "callback_errors": [],
+          "cached_theme_switch_ms": {
+            "median": 46.36529999697814,
+            "p95": 49.431399997047265,
+            "max": 49.5223999969312
+          },
+          "theme_assets_reused": true,
+          "responsiveness_budget_passed": true
+        },
+        {
+          "theme": "legacy",
+          "viewport_pixels": [
+            720,
+            520
+          ],
+          "sample_seconds": 4.000927200002479,
+          "tk_update_ms": {
+            "median": 0.025099994672928005,
+            "p95": 5.430099996010538,
+            "max": 9.913800000504125
+          },
+          "heartbeat_lateness_ms": {
+            "median": 1.7293499986408278,
+            "p95": 4.23157000041101,
+            "max": 8.8774999967427
+          },
+          "avatar_render_ms": {
+            "median": 9.363199998915661,
+            "p95": 11.736399996152613,
+            "max": 12.495499999204185
+          },
+          "completed_renderer_calls": 81,
+          "renderer_calls_per_second": 20.24530713779291,
+          "callback_errors": []
+        }
+      ],
+      "passed": false
+    }
+  },
+  "historical_optimization_reports": [
+    {
+      "report_path": ".local\\ui-modern-performance-v2.json",
+      "report_sha256": "b74d50a991289221d8f89a29ddc22dc776aa05facefc635823e4b8620ffddc81",
+      "recorded_passed": false,
+      "cached_switch_p95_ms": {
+        "light": 485.37565000151517,
+        "dark": 504.4765250004275
+      }
+    },
+    {
+      "report_path": ".local\\ui-modern-performance-v3.json",
+      "report_sha256": "a37064c5b77a01806aa25ed0ad2f3bf7db55730a69f66d6b9b661286efd9d115",
+      "recorded_passed": false,
+      "cached_switch_p95_ms": {
+        "light": 182.038350001676,
+        "dark": 185.74312499731604
+      }
+    },
+    {
+      "report_path": ".local\\ui-modern-performance-v4.json",
+      "report_sha256": "246ca42af730be806013c82ba979403fc18730554924297131ffde86e9175650",
+      "recorded_passed": false,
+      "cached_switch_p95_ms": {
+        "light": 78.17832499858923,
+        "dark": 92.59305000159657
+      }
+    },
+    {
+      "report_path": ".local\\ui-modern-performance-v5.json",
+      "report_sha256": "e64942a156efba6649e850674fcd4d3a7a7d004ae36d50c88ccaa1f9b8ef4e1b",
+      "recorded_passed": false,
+      "cached_switch_p95_ms": {
+        "light": 85.68547500362911,
+        "dark": 86.91162500508653
+      }
+    },
+    {
+      "report_path": ".local\\ui-modern-performance-v6.json",
+      "report_sha256": "c61f7f75d1e9f241e0d2265d2f6fa4d1958f7c589e36980f9adfa3b9924653b2",
+      "recorded_passed": false,
+      "cached_switch_p95_ms": {
+        "light": 95.25729999768373,
+        "dark": 92.14292499927978
+      }
+    },
+    {
+      "report_path": ".local\\ui-modern-performance-v7.json",
+      "report_sha256": "04968856ce3592e058fe8659e80fb2ea6bc0a279c1a37e8eea53eeb215a4b239",
+      "recorded_passed": false,
+      "cached_switch_p95_ms": {
+        "light": 64.55260000075214,
+        "dark": 69.47694999689702
+      }
+    },
+    {
+      "report_path": ".local\\ui-modern-performance-v8.json",
+      "report_sha256": "012791a4260234326224151c8a7d00eeaf815f7f950b8c3ece7a6ddae2ac4efb",
+      "recorded_passed": false,
+      "cached_switch_p95_ms": {
+        "light": 59.1737250033475,
+        "dark": 56.978750000780565
+      }
+    },
+    {
+      "report_path": ".local\\ui-modern-performance-v9.json",
+      "report_sha256": "17fed3838fb86e0188e5239801c3ea0d74e868cb607bdc29d9b7a6f5bee995eb",
+      "recorded_passed": false,
+      "cached_switch_p95_ms": {
+        "light": 56.70032500165689,
+        "dark": 60.58360000497487
+      }
+    },
+    {
+      "report_path": ".local\\ui-modern-performance.json",
+      "report_sha256": "9baea81bb4cc032cd3dc78e277a398e7c47fa75e2ab61394560282ce25ee7b06",
+      "recorded_passed": true,
+      "cached_switch_p95_ms": {
+        "light": 603.4822500005248,
+        "dark": 607.6872250014276
+      }
+    }
+  ],
+  "history_limit": "Retained failed/intermediate experiments; no current-source, stable maximum-FPS or owner-acceptance claim. The earlier70-case XML is historical, not the final30-case focused artifact.",
+  "gui_unity": {
+    "report_path": ".local\\ui-modern-final-unity\\gui-player.json",
+    "report_sha256": "c5ecc90923a60407113ffb712e4a4aa0fe690d8e3d4e670ab7f7fd66339014fb",
+    "result": {
+      "passed": true,
+      "evidence_class": "native GUI/player synthetic test; authored Runtime fixture, not camera evidence",
+      "owner_camera_opened": false,
+      "raw_pixels_saved": false,
+      "pose_samples_saved": false,
+      "callback_errors": [],
+      "ui_pump_steps": 1819,
+      "player_startup_seconds": 9.993,
+      "requests_served": 98,
+      "checks": [
+        "GUI starts explicitly with no capture and serves a complete synthetic rig",
+        "GUI -> native rendered upper-body, shoulder-only, face-only and face-loss arms; head rotation/expressions applied; unobserved torso/legs stayed hidden",
+        "native D3D11 player moves, camera stays independent, stopping GUI output clears actor",
+        "same image-free Runtime observation feeds rig output, black skeleton and face diagnostics",
+        "stale/disconnected fixture clears output and diagnostics without fabricated freshness",
+        "closing GUI stops owned graphics/output workers without a second tracker"
+      ],
+      "player": {
+        "mode": "native-unity-synthetic-player",
+        "unityVersion": "6000.3.28f1",
+        "graphics": "Direct3D11",
+        "snapshots": 227,
+        "cameraSteps": 1,
+        "changedAvatarPixels": 1519,
+        "errors": 0,
+        "visibleRenderers": 42,
+        "meshVertices": 11319,
+        "scenePixels": 8857,
+        "cameraIndependent": true,
+        "lossCleared": true,
+        "nativeRenderingQualified": true,
+        "sensorLatencyMeasured": false,
+        "rawPixelsSaved": false,
+        "poseSamplesSaved": false,
+        "upperBodyVisible": true,
+        "shouldersVisible": true,
+        "headOnlyVisible": true,
+        "faceLossArmVisible": true,
+        "partialHeadMoved": true,
+        "partialExpressionsApplied": true,
+        "upperBodyPixels": 570,
+        "shoulderPixels": 210,
+        "headOnlyPixels": 145,
+        "faceLossArmPixels": 415,
+        "elapsedSeconds": 11.21129035949707
+      }
+    }
+  },
+  "published_images": [
+    {
+      "source_path": ".local\\ui-modern-final-normal\\contact-sheet.png",
+      "published_path": "docs\\images\\studio-modern-contact-sheet.png",
+      "sha256": "a1470ec1b25dec1d4ef12ddb4039155ad32a7fd7ad673d9782d7a9a4cae65a9f",
+      "review": "Actual own-window synthetic image reviewed in this session; no owner aesthetic approval."
+    },
+    {
+      "source_path": ".local\\ui-modern-final-normal\\studio-motion.png",
+      "published_path": "docs\\images\\studio-modern-motion.png",
+      "sha256": "033cf9c905c23f487f00d73adf7f54446d8962d444450d93cf41435771ab1bde",
+      "review": "Actual own-window synthetic image reviewed in this session; no owner aesthetic approval."
+    }
+  ],
+  "boundaries": {
+    "physical_camera_opened": false,
+    "native_tracking_sdk_initialized": false,
+    "raw_media_recorded": false,
+    "pose_samples_recorded": false,
+    "owner_processes_terminated": false,
+    "dependencies_installed": false,
+    "blender_export_contract_changed": false,
+    "handbook_rebuilt": false,
+    "committed_or_pushed": false
+  },
+  "remaining": [
+    "HarborDaylight-initialized alternating switch sequence p95 60.46ms exceeds unchanged50ms target.",
+    "Owner aesthetic/usability acceptance unobserved.",
+    "Live-camera/tracking/art qualification remains separate and paused.",
+    "GitHub issue/Project mirroring remains authorization-blocked.",
+    "OS accessibility, multi-monitor DPI and macOS/Linux execution are not qualified."
+  ]
+}

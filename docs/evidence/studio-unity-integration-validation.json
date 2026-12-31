@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-08",
+  "scope": "Earlier authored Unity scene and GUI tracking/debug increment, before the workspace redesign",
+  "passed": true,
+  "evidence_class": "Automated source, native Editor/build and GUI-to-native-player synthetic qualification; not owner-camera or artwork acceptance",
+  "python": {
+    "focused_cases_passed": 91,
+    "ruff_check_and_format_passed": true
+  },
+  "native_editor": {
+    "unity_version": "6000.3.28f1",
+    "build_result": "Succeeded",
+    "native_assertions": 352,
+    "authored_scene_reloaded": true,
+    "persistent_materials": true,
+    "build_idempotent": true,
+    "camera_independent": true,
+    "loss_cleared": true,
+    "rest_rejected": true,
+    "source_receipt": ".local\\unity-studio-gui-20261108\\editor.json",
+    "source_receipt_sha256": "111a0f01e31bbd5c50efd3b67d10ecf0758710fc2651bd4983ae82d6f2960002"
+  },
+  "gui_player": {
+    "source_receipt": ".local\\unity-studio-gui-20261108\\gui-player-v3\\gui-player.json",
+    "source_receipt_sha256": "c2833ce715e2fd2946e963a560ec22000df7bd339d58694742a2bd0c0920d3e1",
+    "ui_pump_steps": 613,
+    "startup_seconds": 1.263,
+    "requests_served": 98,
+    "snapshots": 97,
+    "graphics": "Direct3D11",
+    "changed_avatar_pixels": 1510,
+    "visible_renderers": 42,
+    "mesh_vertices": 11319,
+    "scene_pixels": 8848,
+    "unity_errors": 0,
+    "tk_callback_errors": 0,
+    "camera_independent": true,
+    "loss_cleared": true,
+    "native_rendering_qualified": true,
+    "authored_image_free_runtime_debug_fixture": true,
+    "owned_shutdown_qualified": true
+  },
+  "installed_promotion": {
+    "staging_root": ".local\\unity-studio-gui-20261108",
+    "installed_project": "unity\\TrickRoomStudio",
+    "installed_player": ".local\\unity-native\\player\\TrickRoomStudio.exe",
+    "package_files_compared": 48,
+    "package_mismatches": 0,
+    "complete_player_files_compared": 227,
+    "player_mismatches": 0,
+    "scene_matches_staging": true,
+    "scene_meta_matches_staging": true,
+    "scene_sha256": "7cac923f51a2f3b503fdf515048118ad145ca5a912d49041a4dc42b04b51bbcb",
+    "scene_meta_sha256": "93aa4bc2a69b6f725aa2caf12374c2c5f431beed5f5d2a1505077e8b5b01077d",
+    "original_scene_preserved": ".local\\unity-studio-gui-20261108\\before-assets",
+    "previous_complete_player_preserved": ".local\\unity-native\\player-before-gui-integration-20261108"
+  },
+  "corrections_and_preserved_failures": [
+    "Initial staged C# import placement caused a compile failure; using directives were corrected and the failed editor.log retained.",
+    "Initial player harness assumed a launch delay meant readiness; corrected qualification waits for served snapshots.",
+    "A pending graphics source-reset future now prevents old personal face calibration being copied to a new Unity source.",
+    "This aggregate and owned continuity reconciliation were initially referenced before publication; they were completed during the later workspace milestone."
+  ],
+  "privacy_and_limits": {
+    "owner_camera_opened": false,
+    "raw_pixels_saved": false,
+    "pose_samples_saved": false,
+    "personal_model_or_recording_used": false,
+    "sensor_latency_measured": false,
+    "human_usability_qualified": false,
+    "owner_art_or_physical_accuracy_approved": false,
+    "unity_arbitrary_avatar_import_implemented": false,
+    "python_ghost_defects_fixed": false,
+    "sdk_network_silence_verified": false,
+    "blender_export_contract_changed": false,
+    "user_owned_processes_interrupted": false,
+    "committed_or_pushed": false
+  }
+}

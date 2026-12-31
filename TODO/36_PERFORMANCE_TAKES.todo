@@ -1,0 +1,40 @@
+# Record the performance once, film it many times
+
+Status: DONE
+Milestone: M5 Motion-only takes and independent clean video recording
+Dependencies: 34_GODOT_STAGE.todo, 35_GODOT_DIRECTOR.todo
+
+## Purpose
+Separate the performance from the camera. Record the rig once, play it without a live
+source and direct a new camera pass. Also allow recording the final view directly during
+live acting, with or without a simultaneous motion take.
+
+## Tasks
+- [x] Capture explicitly requested motion from the applied rig with expression and loss state.
+- [x] Persist bounded rig-specific takes and support open, seek, pause, loop and return to input.
+- [x] Record clean synthetic footage while cutting and flying over either a source or a take.
+- [x] Exercise native output and document privacy, controls, timing and storage.
+
+## Acceptance criteria
+- [x] No recording until requested; no source pixels, credentials, audio or landmark streams.
+- [x] Multiple angles replay the same motion without using camera transforms as pose data.
+- [x] Lost tracking, rig mismatch, partial files and storage failures have explicit outcomes.
+- [x] Independent and simultaneous recording work. Repeated passes cannot overwrite earlier files.
+
+## Completion evidence
+- docs\21-godot-stage.md and docs\evidence\godot-takes-validation.json. Two native rigs,
+  simulated Live protocol input, file replay through real inference on a public still, all
+  three recorder combinations and a second game process without a sender. One 8.009 s take
+  produced two distinct, decodable 241-frame films. Original motion and GLB unchanged.
+- Verified clean pixels, partial-file exclusion, malformed samples, occupied destinations,
+  segmented AVI indices, both paired close orders, 69 focused Python cases and Ruff.
+  No physical camera, audio, OBS, sustained FPS, full-disk, human acceptance or remote
+  publication claim. Repository Project mapping remains unconfigured.
+
+## Completion log
+- 2027-01-01 01:39 +05:30 - Owner clarified that live filming and motion recording are separate
+  options, not just the ability to replay a source video. Use the existing Godot stage.
+- 2027-01-01 02:18 +05:30 - Replaced duplicate 3D drawing with one clean preview texture.
+  Ordered JPEG jobs are bounded. Corrected the Windows connection close during a source change.
+- 2027-01-01 02:46 +05:30 - Verified both paired close orders, sender-free re-filming,
+  video decoding, private comparison and the scoped handoff. The release remains local.

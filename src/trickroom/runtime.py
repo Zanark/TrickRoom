@@ -64,8 +64,11 @@ def _tracking_worker(
     start_position,
     paused,
     owner_ready,
+    reconnect=True,
 ) -> None:
-    camera = Camera(source, rotation, start_position=start_position, paused=paused)
+    camera = Camera(
+        source, rotation, start_position=start_position, paused=paused, reconnect=reconnect
+    )
     tracker = None
     observation = frame = None
     status = RuntimeStatus("LOADING")
@@ -212,12 +215,14 @@ class Runtime:
         *,
         start_position: float = 0.0,
         paused: bool = False,
+        reconnect: bool = True,
     ) -> None:
         self.camera = _CaptureView(self, source)
         self.model_directory = model_directory
         self.rotation = rotation
         self.tracking_size = tracking_size
         self.smooth = smooth
+        self.reconnect = reconnect
         if not math.isfinite(start_position) or start_position < 0 or type(paused) is not bool:
             raise ValueError("Replay start position must be finite and nonnegative.")
         if source.kind != "file" and (start_position or paused):
@@ -367,6 +372,7 @@ class Runtime:
                 self.initial_paused,
                 owner_ready,
             ),
+            kwargs={"reconnect": False} if not self.reconnect else {},
             name="trickroom-tracking",
             daemon=True,
         )

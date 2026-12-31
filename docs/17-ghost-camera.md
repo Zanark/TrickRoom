@@ -1,5 +1,8 @@
 # Ghost camera: viewing the stage from anywhere
 
+For actual A/B shots, orbit, camera flight and clean window capture use the
+[Godot stage](21-godot-stage.md). This chapter is about the separate Python preview.
+
 Status: usable. Section **08 / GHOST CAMERA** in the Studio control panel flies the view with
 WASD and the mouse, and `tools\check_ghost_camera.py` renders stills from any angle offline. It
 applies to imported GLB models only. Read

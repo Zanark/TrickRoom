@@ -5,6 +5,9 @@ It is maintained with the source, not copied from the earlier cardboard-avatar p
 
 ## Reading paths
 
+- **Film a performance:** [Godot stage and independent cameras](21-godot-stage.md),
+  [record motion, shoot live or re-film a take](21-godot-stage.md#record-motion-or-video),
+  [recording evidence and limits](evidence/godot-takes-validation.json).
 - **Use the prototype:** [camera and studio](01-camera-and-studio.md), then
   [validation and troubleshooting](05-validation.md) and [private debug views](13-debug-views.md).
 - **Understand the design:** [scope](00-scope-and-acceptance.md),
@@ -15,12 +18,19 @@ It is maintained with the source, not copied from the earlier cardboard-avatar p
   [future Blender direction](07-blender-and-roadmap.md), [source map](08-source-map.md),
   [TODO catalogue](../TODO/00_INDEX.todo), [development journal](../JOURNAL.md).
 - **Create an importable Blender avatar:** [model quick start](12-blender-models.md),
-  [83-page handbook](TrickRoom-Blender-Authoring-Handbook.pdf) and [offline HTML](book/index.html).
+  [86-page handbook](TrickRoom-Blender-Authoring-Handbook.pdf) and [offline HTML](book/index.html).
+  Chapter 24 covers filming the rig in Godot. The [camera diary manuscript](journal/manuscript.json)
+  follows the earlier click and missing-shoulder problems through the first re-filmed take.
 - **Audit claims:** [validation](05-validation.md), [source/model references](09-references.md),
   [third-party notes](../THIRD-PARTY.md).
 - **Research motion improvements:** [VSeeFace/OpenSeeFace tracking and rigging analysis](14-vseeface-research.md).
 - **Use the implemented core upgrade:** [rig motion, process isolation and facial calibration](15-core-motion-upgrade.md).
 - **Review a model from another chat:** [CLI video export and model-review workflow](16-cli-video-rendering.md).
+- **Use the separate Unity studio:** [ready-made project, pose protocol and qualification](18-unity-bridge.md).
+- **Find every Studio control / understand the UI redesign:** [five workspaces, keyboard,
+  privacy-safe discovery and sourced research](19-studio-workspaces.md).
+- **Use the current modern UI:** [HarborDaylight/DeepSeaFoam, detailed GUI/Unity steps,
+  native design, scaling evidence and the open performance gate](20-modern-studio.md).
 
 ## Visual guide
 

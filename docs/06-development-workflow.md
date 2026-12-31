@@ -59,6 +59,15 @@ Do not claim an uncommitted working tree is a commit. Artifact hashes and a date
 digest can identify local evidence; a commit hash is added only when a commit exists.
 No commit, push, release or deployment is automatic.
 
+For the paired Godot stage, run `tools\check_godot.py` against a fresh local output
+directory. A headless test cannot qualify visibility. Compare actual rendered controls,
+clean angles, partial input and the same empty room; keep personal character images out
+of repository documentation. See [the test procedure](21-godot-stage.md#repeatable-engineering-check).
+For recording changes, `tools\check_godot_takes.py` explicitly creates test-only takes and
+shots in the requested fresh output folder. Check the decoded frames, stream count, duration,
+clean image, old files and shutdown, not just a successful Stop button. Keep the recording
+library and private comparison videos out of the tree of publishable examples.
+
 ## Journal
 
 Root `JOURNAL.md` is a newest-first technical development ledger. Include:
@@ -75,7 +84,7 @@ are enough for most engineering changes.
 
 ## Local context continuity
 
-The ignored `.agent-context` store holds this base's README, STATE, MEMORY and JOURNAL. It
+The versioned `.agent-context` store holds this base's README, STATE, MEMORY and JOURNAL. It
 cross-references canonical historical material rather than copying sibling stores. Refresh
 Context Mesh at milestones. Only TrickRoom's store may be updated from this base.
 

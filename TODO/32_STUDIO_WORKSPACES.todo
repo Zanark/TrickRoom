@@ -1,0 +1,65 @@
+# Studio workspaces and control discovery
+
+Status: IN_PROGRESS
+Milestone: M4 Task-oriented Studio without removing detailed controls
+Dependencies: 23_COLLAPSIBLE_STUDIO_SECTIONS.todo, 25_STUDIO_RESPONSIVENESS.todo, 30_UNITY_BRIDGE.todo, 31_LOCAL_CAMERA_SELECTION.todo
+
+## Purpose
+Make the everyday camera-to-avatar/Unity workflow understandable while retaining every
+existing control, state, safety boundary and expert adjustment. This is a Studio layout
+change, not a new tracker, renderer, automatic camera action or artwork milestone.
+
+## Tasks
+- [x] Trace existing controls, input/calibration state, renderer ownership and Unity routing.
+- [x] Research progressive disclosure, task navigation and keyboard/focus guidance.
+- [x] Choose five stable workspaces: Start, Avatar, Motion, Outputs and Debug.
+- [x] Implement persistent widgets, source-specific fields, status and local control discovery.
+- [x] Preserve numeric adjustments, replay, calibration, source guards and private debug defaults.
+- [x] Qualify native keyboard/search/navigation, minimum-size layout and state preservation.
+- [x] Qualify the revised GUI with the delivered native Unity player using synthetic inputs.
+- [x] Publish source-grounded design rationale, aggregate receipts and current usage instructions.
+- [x] Reconcile the owned context store and refresh the Context Mesh.
+- [ ] Obtain owner acceptance of the everyday and expert workflows.
+- [ ] Mirror the workstream to GitHub issues/Projects when permitted.
+
+## Acceptance criteria
+- All nine existing numbered control sections remain available, without duplicated state.
+- Source selection/navigation/search alone never opens a camera or invokes a control.
+- Search uses static control labels only; no URL, authentication, raw media or observation values.
+- Navigation, folding and discovery preserve values, calibration, running input and debug windows.
+- Keyboard focus remains visible/reachable in scrolled controls; search does not steer the ghost camera.
+- Raw input remains explicitly opt-in and absent from synthetic/clean/Unity output.
+- A bounded native check covers default/minimum/expert layouts and the actual GUI-to-player path.
+- Automated engineering evidence is not represented as human usability or physical-camera approval.
+
+## Completion evidence
+- Research references: NN/g Progressive Disclosure; Microsoft NavigationView guidance;
+  W3C Understanding Focus Visible. These guide design, not a WinUI/WCAG certification.
+- Final134focused Python cases and Ruff pass; native-v3 passes28groups with0callback errors,
+  67static label/section entries and all six captures. Actual minimum-size raw-OFF/ON mapping
+  and bounds pass after correcting the packed footer.
+- Actual revised GUI -> installed D3D11 player:94served requests,95snapshots,1513changed avatar
+  pixels,42renderers,11319vertices,8851scene pixels,0Unity/Tk errors. Camera independence,
+  loss clearing and owned shutdown pass. Authored Runtime/debug fixture contains no pixels.
+- Final hashes/scope/failures: docs\evidence\studio-workspaces-validation.json.
+  Design/public references/control map: docs\19-studio-workspaces.md; current usage/images:
+  README.md and guides01/02/08/13/18. Prior scene/build receipt is now published separately.
+- Camera-free/generated-input engineering does not qualify owner devices, human usability,
+  physical tracking/art or existing imported ghost defects. Blender contract/book unchanged.
+- Owned four-file continuity reconciled; ep_1179 independently read back with canonical tags.
+  Exact offload marker2026-11-08T20:42:23.0153836+05:30 advanced only after persistence.
+  Mesh --check publishes38contexts; generated current focus/next steps, owned store marker,
+  episode/graph/dashboard and empty active attention independently read back.
+- GitHub mirroring remains blocked by existing createIssue authorization/read:project limits.
+  No account changes, permission bypass or remote completion claim.
+
+## Completion log
+- 2026-11-08: Started the user-requested research and Studio revamp. Existing Unity scene/output
+  corrections are an independently qualified prior milestone, not evidence for this future UI.
+- 2026-11-08: Delivered five persistent workspaces, local label-only discovery and numeric/status
+  improvements. Native traversal exposed accidental TFrame focus stops; corrected interactive
+  bindings/stacking. Visual review exposed the unmapped footer despite a string-only check;
+  corrected reserved layout and strengthened actual visibility assertions. Final native/player
+  runs pass; failed/intermediate evidence retained. Owner acceptance and mirroring remain open.
+- 2026-11-08: Finished owned continuity/offload and verified one coherent Mesh publication.
+  Human usability acceptance and permission-blocked GitHub mirroring remain unchecked.

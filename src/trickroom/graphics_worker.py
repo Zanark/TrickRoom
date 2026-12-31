@@ -12,6 +12,7 @@ from functools import partial
 from typing import TypeVar
 
 from trickroom.assets.presentation import ModelPresentation
+from trickroom.face_response import FaceSettings
 from trickroom.raster import close_renderer
 from trickroom.render import Renderer
 
@@ -28,6 +29,7 @@ class GraphicsStatus:
     face_message: str = ""
     face_collecting: str | None = None
     face_calibrated: bool = False
+    face_settings: FaceSettings | None = None
 
 
 class GraphicsWorker:
@@ -80,6 +82,7 @@ class GraphicsWorker:
                         face_message=face.message,
                         face_collecting=face.collecting,
                         face_calibrated=face.calibrated,
+                        face_settings=face.settings(),
                     )
                 except Exception as error:
                     future.set_exception(error)

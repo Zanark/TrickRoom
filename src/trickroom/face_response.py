@@ -1,7 +1,7 @@
 """Session-local facial response calibration; detector observations remain unchanged."""
 
 import math
-from dataclasses import fields, replace
+from dataclasses import dataclass, fields, replace
 
 import numpy as np
 
@@ -9,6 +9,16 @@ from trickroom.state import Expression, Observation
 
 CHANNELS = tuple(field.name for field in fields(Expression))
 TIME_CONSTANTS = np.array((0, 0, 0.025, 0.06, 0.06, 0.06, 0.05, 0.05))
+
+
+@dataclass(frozen=True)
+class FaceSettings:
+    enabled: bool
+    calibrated: bool
+    gains: tuple[float, ...]
+    neutral: tuple[float, ...]
+    low: tuple[float, ...]
+    high: tuple[float, ...]
 
 
 class FaceResponse:
@@ -37,6 +47,32 @@ class FaceResponse:
             raise ValueError("Face gain requires a known channel and a value from 0.25 to 3.")
         self.gains[CHANNELS.index(channel)] = value
         self._last_key = None
+
+    def settings(self) -> FaceSettings:
+        return FaceSettings(
+            self.enabled,
+            self.calibrated,
+            *(
+                tuple(map(float, values))
+                for values in (self.gains, self.neutral, self.low, self.high)
+            ),
+        )
+
+    def configure(self, settings: FaceSettings) -> None:
+        if settings == self.settings():
+            return
+        values = np.asarray((settings.gains, settings.neutral, settings.low, settings.high))
+        if (
+            values.shape != (4, len(CHANNELS))
+            or not np.isfinite(values).all()
+            or np.any(values[0] < 0.25)
+            or np.any(values[0] > 3)
+            or np.any(values[2] > values[3])
+        ):
+            raise ValueError("Invalid session facial-response settings.")
+        self.reset()
+        self.enabled, self.calibrated = settings.enabled, settings.calibrated
+        self.gains, self.neutral, self.low, self.high = (row.copy() for row in values)
 
     def begin(self, kind: str, now: float) -> None:
         if kind not in ("neutral", "range") or not math.isfinite(now):

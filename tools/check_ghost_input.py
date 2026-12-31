@@ -37,6 +37,7 @@ def check(destination: Path) -> dict:
     report: dict = {"camera_opened": False, "groups": []}
     try:
         pump(0.8)
+        studio.show_workspace("Outputs")
         studio.sections["08 / GHOST CAMERA"].set_expanded(True)
         studio.ghost_enabled.set(True)
         studio.toggle_ghost_camera()

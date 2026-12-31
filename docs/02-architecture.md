@@ -3,7 +3,7 @@
 ## Data flow
 
 ```mermaid
-flowchart LR
+flowchart TB
     C["Explicit camera / MJPEG / replay"] --> D["Decode and rotate"]
     D --> L["Latest-frame slot"]
     L --> P["Pose Lite and segmentation"]
@@ -18,6 +18,15 @@ flowchart LR
     LABC["Cached pinhole-projected lab shell"] --> U
     R --> U["Synthetic composition, Tk studio and clean output"]
     O --> T["Aggregate telemetry"]
+    O --> B["GUI image-free latest output mailbox"]
+    B --> W["Owned pose/socket worker"]
+    W -->|"Ordinary Studio"| V["Unity strict rig and independent camera"]
+    W -->|"Paired Godot launch"| G["Godot skeleton + expressions"]
+    G -->|"T: applied pose, not view"| M["Local motion take"]
+    M -->|"Instead of the stream"| P2["Playback clock"]
+    P2 --> K["One Godot stage, selected shot A or B"]
+    G --> K
+    K -->|"V: 3D only"| AVI["Silent video"]
 ```
 
 `camera.py` owns pixels and source authentication. `tracking.py` temporarily consumes pixels.
@@ -100,7 +109,72 @@ same-filesystem links. Inputs and existing outputs are protected; partial public
 only links still referring to this export's staged files. No input pixels/audio enter the output.
 See [CLI export](16-cli-video-rendering.md) for the report and unsupported VFR/live-source cases.
 
-### UI thread
+### Separate Unity presentation client
+
+The optional [Unity bridge](18-unity-bridge.md) reuses the inference child, facial response,
+motion processing and `AvatarInstance.evaluate_pose` boundary before CPU deformation.
+Studio09 explicitly starts an output worker; the UI offers the **same** immutable Runtime
+observation already used for Studio/debug. No second capture or tracker is created. A latest-only
+mailbox carries observations and copied rig/face configuration, never a renderer/Runtime handle.
+GraphicsWorker publishes immutable FaceSettings before completing queued commands; a source-reset
+future prevents Unity from inheriting old calibration while a slow graphics reset is pending.
+Seek generation resets temporal state and restores completed copied calibration. Ordinary source
+changes start a new incarnation/session; paused/ended/error/disconnecting input is unavailable.
+Only exact-binding parent-local quaternions, expression weights, validity and timing cross
+an IPv4 loopback pull stream. The Unity socket worker owns one latest mailbox; its main-thread
+avatar driver rejects mismatched/stale state and hides unavailable regions. Unity uses normal
+3D rendering/depth and a camera controller that never writes tracking, actor, head or eyes.
+The Python output worker owns listener/client sockets and bounded I/O; stopping it does not
+stop Studio capture. Bind/worker errors remain visible. Tk stays on the UI thread, OpenGL and
+Studio renderer mutations stay on GraphicsWorker, and native inference stays in its owned child.
+
+The scene now persists its room/camera/props/materials and an untracked Edit Mode rest preview.
+Runtime initialization is independent of geometry creation; idempotent Build detects the authored
+studio without duplicating it or skipping receiver setup. Play clears preview visibility before
+accepting poses. This adds GUI routing, not arbitrary-avatar import or calibrated root/floor placement.
+Independent role eligibility now survives missing hips. The sender rebases tracked rotations
+against invisible authored-rest ancestors, while the explicitly segmented sample gates regions
+independently. Shoulder markers can use neck eligibility without inventing missing arm direction.
+Generic/continuous rigs remain conservative by default; source staleness still clears everything.
+
+### Alternative Godot presentation client
+
+The [Godot launcher](21-godot-stage.md) opens its own Studio and game as a pair. It supplies
+the existing pose worker a compact control skeleton instead of the Unity mannequin. Only
+static binding information and the selected GLB location are passed at launch. Godot checks
+the character bytes and rest pose, decodes the visual asset itself and polls TRP1 on a
+dedicated loopback port. It reverses the wire reflection before local rotation assignment.
+Its two camera nodes and HUD are downstream consumers of the scene, never solver inputs.
+The receiver and actor run on the Godot main thread with bounded nonblocking I/O.
+Neither engine shares a listener with a second consumer. No extra capture worker is added.
+
+### Godot takes and shot recording
+
+An observation, a saved rig pose and a rendered shot are different data. **T** writes
+the rotations actually applied in Godot, eligibility, expression channels and optional
+garment offsets. It never receives camera pixels or writes a camera transform. Selecting
+a take suspends the receiver and makes the take clock the sole pose driver; Studio may
+still be acquiring input. Returning to input clears playback before requesting fresh poses.
+On a source switch the sender consumes the bounded pending pull, then checks source identity
+before solving. Closing a Windows socket with that request unread could abort it instead of
+signalling orderly EOF.
+
+**V** works with either driver. While active, a single 3D viewport feeds the recorder and
+the on-screen preview; only the latter gets the control overlay. The main thread reads
+the clean target after drawing, gives at most two detached images to compression workers
+and writes completed frames in order. It restores ordinary rendering at stop. The paired
+launcher requests a normal game shutdown before releasing its Windows job, even when the
+pose connection is suspended. Editor ownership is unchanged. See
+[the clock, file and failure contracts](21-godot-stage.md#what-is-in-the-files).
+
+### UI thread (existing Studio)
+
+Five [task workspaces](19-studio-workspaces.md) retain the same widgets/variables and independent
+scroll positions. Navigation/folding/control discovery do not rebuild Runtime or calibration.
+Static-label search skips dynamic/private values and invokes no control. Source-specific fields
+are hidden, not destroyed, while existing active-source guards still apply. Navigation releases
+ghost pointer/held movement; raw-debug windows remain independently controlled. The privacy
+footer reserves space before the expanding preview so its status survives minimum-size layout.
 
 The Tk control/transport loop runs on a 16 ms timer and never performs avatar rendering.
 It submits at most one image job at a time, installs completed images on the UI thread and yields

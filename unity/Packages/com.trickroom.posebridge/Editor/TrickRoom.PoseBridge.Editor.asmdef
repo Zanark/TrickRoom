@@ -1,0 +1,5 @@
+{
+  "name": "TrickRoom.PoseBridge.Editor",
+  "references": ["TrickRoom.PoseBridge", "TrickRoom.PoseBridge.Core"],
+  "includePlatforms": ["Editor"]
+}

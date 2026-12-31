@@ -5,12 +5,16 @@ description: "Load, validate and animate a prepared GLB humanoid in TrickRoom."
 
 # Blender model support
 
+This chapter covers the **Python renderer**. For the separate Godot runtime, launch a
+compatible GLB directly with [Start-Godot.cmd](21-godot-stage.md); the model does not need
+to be rendered in Studio. Godot has its own binding and resource checks.
+
 TrickRoom now loads prepared **glTF 2.0 binary (`.glb`) humanoids exported from Blender**.
 The built-in reference avatar remains available; importing the technical fixture is not a
 replacement for the final character art.
 
 **Read the full [Blender authoring handbook](TrickRoom-Blender-Authoring-Handbook.pdf)**:
-83 A5 pages, 35 chapters/workshops, model/rig/material/shape/animation/export instructions,
+86 A5 pages, 35 chapters/workshops, model/rig/material/shape/animation/export instructions,
 source citations, diagrams and troubleshooting. An [offline HTML edition](book/index.html)
 and [editable manuscript](book/AUTHORING.md) accompany it.
 

@@ -1,0 +1,7 @@
+*.gif binary
+*.png binary
+*.pdf binary
+
+# These two files are checksummed byte-for-byte alongside the PDF in the edition manifest.
+docs/book/AUTHORING.md -text whitespace=cr-at-eol
+docs/book/index.html -text whitespace=cr-at-eol

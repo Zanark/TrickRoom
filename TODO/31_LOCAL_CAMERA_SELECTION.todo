@@ -1,0 +1,52 @@
+# Explicit laptop and IP Webcam selection
+
+Status: IN_PROGRESS
+Milestone: M4 Usable local-camera input alongside IP Webcam
+Dependencies: 02_CAMERA_INPUT.todo, 05_STUDIO_AND_LAUNCH.todo
+
+## Purpose
+Expose the existing Windows local-device capture path in Studio without removing IP Webcam,
+automatically probing cameras, or sending private camera pixels to the avatar renderer.
+
+## Tasks
+- [x] Add an explicit laptop/USB camera choice and editable device number, defaulting to0.
+- [x] Preserve masked network/file input and session auth while switching camera choices.
+- [x] Reject invalid local indices and prevent switching an active capture session.
+- [x] Surface device/permission/busy failures without guessing another camera or source.
+- [x] Cover source selection, capture routing, replay compatibility and privacy with focused tests.
+- [x] Inspect the real Studio controls using synthetic/mock sources only.
+- [x] Update camera/Unity guidance, README, journal and owned context.
+- [ ] Mirror the issue and Project when owner-authorized GitHub access is available.
+
+## Acceptance criteria
+- [x] Both camera choices are discoverable without manually replacing a masked URL with0.
+- [x] Local selection passes an integer device index, no network auth, to the existing runtime.
+- [x] Changing a choice alone opens nothing and preserves the other choice's configuration.
+- [x] Disconnect/shutdown completes before another source can start; raw debug remains opt-in.
+- [x] Invalid indices and local-camera failures remain visible, not silent fallback to IP Webcam.
+
+## Completion evidence
+- Existing Source.parse and DirectShow capture already support explicit numeric sources.
+  CLI --source0 and Unity --unity-source0 are existing paths, not new inference implementations.
+- 115 focused camera/Studio/CLI/worker/replay/collapsible/Unity regressions passed;25camera
+  cases passed again after simplifying the new fixture. Ruff check/format pass. Counts overlap.
+- 15 actual Tk source-control groups passed with mocked runtime/capture, zero callback errors,
+  no camera access, default-off raw debug and owned GraphicsWorker/mock-runtime cleanup.
+  Exact application-window screenshot inspected, including readable dark-themed device entry.
+  Receipt: docs\evidence\local-camera-selection-validation.json.
+  Screenshot: docs\images\studio-local-camera.png.
+- README, numbered camera/Unity/source-map docs, catalogue, root ledger and owned continuity
+  record selection/switching, driver ordering, permissions and the separate Unity CLI producer.
+- No physical camera is opened for engineering validation; hardware qualification stays separate
+  in workstream07. Repository .venv/models were absent at intake.
+- GitHub mirroring remains blocked by the verified Enterprise Managed User createIssue refusal;
+  Project inspection also lacks read:project. No alternate account or scope changes are authorized.
+  This workstream stays IN_PROGRESS solely for remote mirroring; local engineering is complete.
+  Physical-camera and owner tracking acceptance remain separate in workstream07.
+
+## Completion log
+- 2026-11-08 13:41 +05:30 - Started the owner's dual-source request. Existing device capture is
+  reusable; the missing feature is visible selection and local-device guidance, not a new backend.
+- 2026-11-08 13:47 +05:30 - Completed source controls, regression/native mock checks and
+  inspected own-window UI evidence. Fixed the new Spinbox's low-contrast default style after
+  native inspection. No hardware/source credentials/model files opened or dependencies restored.

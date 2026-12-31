@@ -1,0 +1,5 @@
+{
+  "name": "TrickRoom.PoseBridge",
+  "rootNamespace": "TrickRoom.Bridge",
+  "references": ["TrickRoom.PoseBridge.Core"]
+}

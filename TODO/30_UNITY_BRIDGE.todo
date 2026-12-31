@@ -1,0 +1,153 @@
+# Loopback pose bridge and independent Unity studio
+
+Status: IN_PROGRESS
+Milestone: M4 First bounded Python-to-Unity integration
+Dependencies: 20_CORE_MOTION_UPGRADE.todo
+
+## Purpose
+Keep Python inference/retargeting while Unity owns a real 3D scene, avatar presentation
+and an independently movable camera. No camera pixels or camera-driven actor orientation.
+
+## Tasks
+- [x] Extract a reusable pre-skin pose boundary without changing existing evaluation.
+- [x] Implement a versioned bounded loopback transport with explicit validity and clocks.
+- [x] Provide a no-camera demo rig, reusable package, actual Unity project and dummy room.
+- [x] Provide an independent camera, connection/loss diagnostics and safe morning launcher.
+- [x] Verify protocol/loss/restart/coordinates, actual CLI loopback and portable C#.
+- [x] Document setup, supported rig bindings, privacy, performance and qualification limits.
+- [x] Attempt issue/Project synchronization and record concrete authorization blockers.
+- [ ] Mirror issue/Project when an owner-authorized account and Project scopes are available.
+- [x] Qualify real Unity 6.3 Editor components, standalone build, synthetic GPU rendering and loss.
+- [x] Reproduce and correct the Mono connection/disposal race; rebuild the morning player.
+- [x] Persist the room/camera/mannequin/materials for Edit Mode without duplicate runtime geometry.
+- [x] Feed Unity from Studio's existing Runtime, with explicit start/stop and safe tracking debug.
+- [x] Publish applied Unity diagnostics and isolate source resets, face settings and calibration.
+- [x] Qualify actual GUI/native-player routing, authored Runtime debug, loss and owned shutdown.
+- [x] Preserve eligible head/neck/arm roles without hips and rebase against invisible rest anchors.
+- [x] Enable segmented partial regions in existing scenes; show detected shoulders without elbows.
+- [x] Qualify partial head motion/expressions, missing regions and conservative generic-rig gating.
+- [ ] Obtain owner visual/manual acceptance; explicit real-input and user-artwork tests are separate.
+
+## Acceptance criteria
+- [x] Synthetic producer and consumer run without MediaPipe, models or camera access.
+- [x] Malformed/stale/reordered input cannot become live plausible body/face motion.
+- [x] Rest hierarchy, parent-local rotations, handedness and units have focused evidence.
+- [x] Camera movement has no tracking/actor/head/eye feedback.
+- [x] Native Unity sample opens, renders and clears correctly under real Editor/runtime.
+- [x] Worker-owned socket shutdown remains bounded during connect and incomplete responses.
+- [x] Saved rest preview survives scene reload; Play never counts it as tracked geometry.
+- [x] One GUI Runtime feeds both presentations/debug, with no camera pixels or second tracker.
+- [x] New sources cannot inherit previous facial calibration during a slow graphics reset.
+- [x] Cropped hips do not suppress independently eligible sample head/shoulders/arms.
+- [x] Missing torso/legs and unsupported arm directions stay unavailable; stale/loss clears.
+- [x] Generic/continuous rigs retain conservative ancestor gating by default.
+- [ ] Owner accepts the dummy room and actual manual camera controls.
+
+## Completion evidence
+- Partial-input correction:66focused bridge/rig-motion/head-handover Python cases and Ruff pass.
+  Static rig fingerprint and synthetic wire fixture are unchanged. Licensed Unity6000.3.28f1
+  authoring/build passes440assertions, including original saved-scene import/configuration,
+  strict generic ancestor loss, segmented upper-body/shoulder/head-only and face-loss checks.
+- Actual GUI -> final native D3D11 player:230accepted snapshots,1527full-avatar changed pixels;
+  partial differences556upper-body,209shoulders,138head-only,397face-loss arms. Head rotation
+  changes and current jaw/blink coefficients reach actual expression transforms;0Unity/Tk errors,
+  independent camera, stale/disconnect and owned shutdown pass. No camera/SDK initialization.
+- Reviewed synthetic four-state contact sheet published; personal screenshots were not copied.
+  All48package files and227complete installed-player files match qualified staging.
+  Source scene/layout is not overwritten: existing SampleStudio.Build configures partial regions.
+  Earlier player preserved at .local\unity-native\player-before-partial-20261108.
+  Receipt: docs\evidence\unity-partial-validation.json; exact steps/limits: guide18.
+- Partial documentation gate:28Markdown files,133local links and33workstreams pass.
+  Eight source hashes, two native report hashes and the published synthetic image hash verified.
+- Owner live tracking/art/manual acceptance remains separate; fixed rest spacing/root is not
+  measured body position. Blender export/TRP1 bytes unchanged; handbook not rebuilt.
+- Latest GUI/authored-scene increment:91focused Python cases and Ruff check/format pass.
+  Actual licensed Unity6000.3.28f1 authoring/build passes352assertions, including saved-scene
+  reload, persistent materials, idempotence, camera independence, loss and rest rejection.
+- Actual Tk -> native D3D11 player:98requests served/97accepted snapshots,1510changed avatar
+  pixels,42visible renderers,11319vertices,8848scene pixels and0Unity/Tk errors. Real Runtime
+  fixture populates skeleton/face debug simultaneously, clears stale/disconnected input,
+  and stops owned output/graphics workers. No physical camera, SDK import, personal avatar,
+  reference recording, raw pixels or pose recording was used.
+- Source changes have a graphics-reset future barrier and immutable uncalibrated defaults;
+  pending/failed reset cannot leak the previous source's completed calibration. Seek resets
+  temporal history and restores completed copied configuration. Debug observations remain raw.
+- Authored scene, seven material assets/metadata and complete qualified player installed at
+  the existing delivery paths. All48package files and227player files match qualified staging;
+  scene/meta match and scene GUID is retained. Original scene and previous complete build
+  preserved under .local\unity-studio-gui-20261108\before-assets and
+  .local\unity-native\player-before-gui-integration-20261108.
+- Receipt: docs\evidence\studio-unity-integration-validation.json; GUI-first steps: guide18.
+  Screenshots are labelled synthetic fixtures/room evidence, not live acceptance.
+- The initial staged authoring compilation caught misplaced using directives; corrected and
+  rerun successfully. First GUI harness stopped before actual player readiness; it now waits
+  for served snapshots instead of assuming an eight-second launch delay is sufficient.
+- Earlier receiver/first-milestone results below remain historical, not additional current tests.
+- Receiver correction: reproduced the owner's exact NullReferenceException in TcpClient.EndConnect
+  using the original Core source on Unity6000.3.28f1's actual Mono runtime (process exit1).
+  Dispose had closed the TcpClient from another thread during connection completion.
+  Socket creation/I/O/disposal now stay on the worker; Dispose only cancels and joins.
+  Existing150ms connect,100ms write,200ms response and1s join budgets are unchanged.
+- New actual-source lifecycle scenarios:1000connect/dispose iterations, absent response and
+  partial response;9assertions pass on Unity Mono. The complete portable suite passes558
+  assertions. These are assertions/stress iterations, not1000Unity Test Framework cases.
+- Fresh licensed native build:158checks, build Succeeded. New D3D11 synthetic player:
+  217snapshots,1527changed avatar pixels,42visible renderers,0errors, independent camera and
+  disconnect clearing. Ruff check/format pass. No camera, private model or media was used.
+- The qualified fixed player was installed at the existing morning-player path below;
+  both installed bridge DLLs match the qualified staged build. The complete earlier build
+  is preserved at C:\devdesk\homedesk\TrickRoom\.local\unity-native\player-before-disposal-fix-20261108.
+  Aggregate correction details are in docs\evidence\unity-bridge-validation.json.
+  Owner Play Mode/reload acceptance remains separate; clear historical Console errors manually.
+- First bounded engineering milestone is complete locally; owner acceptance remains IN_PROGRESS.
+- Ready-made project: C:\devdesk\homedesk\TrickRoom\unity\TrickRoomStudio.
+  Editor6000.3.28f1 (8f082d2fe476), licensed batchmode exit0;158native checks and Windows Mono build.
+- Ready-built player: C:\devdesk\homedesk\TrickRoom\.local\unity-native\player\TrickRoomStudio.exe.
+  Actual Python CLI -> D3D11 player:427synthetic snapshots,1521changed avatar pixels,
+  42visible renderers,0errors; camera independence and disconnect hiding passed.
+- 163 focused Python regressions; final 12 bridge tests; 549 portable C# assertions; Ruff,
+  documentation links/TODO catalogue and deterministic fixture checks pass.
+  Portable tests use actual Core sources/sockets, no Unity stubs.
+  Optional Unity Test Framework cases are authored but not run; native harness is distinct.
+- Synthetic-only CLI/C# RTT p50/p95=32.05/39.48ms; local-decode age bound p95=54.70ms;
+  pose processing p50/p95=6.30/7.13ms. Native-player run pose processing=9.99/14.73ms.
+  These include no inference and do not measure sensor latency or guarantee live FPS.
+- Morning launcher also tested with the normal graphical player:214packets over12.01s;
+  owned player exits, PYTHONPATH restores, shareable .txt is byte-identical.
+- Unity's separate native profiler listener was also checked at127.0.0.1:55000 with no UDP
+  endpoints after build hardening; no firewall/system network changes or network-silence claim.
+- Aggregate receipt: docs\evidence\unity-bridge-validation.json.
+  Guide/morning commands: docs\18-unity-bridge.md. No camera, private model or media was used.
+- No imported-user-avatar, arbitrary Humanoid/GLB import, calibrated root/floor/contact,
+  live latency, final art or subjective approval claim. Existing ghost defects remain untouched.
+- GitHub issue creation was attempted with the mirrored TODO body and refused:
+  "Unauthorized: As an Enterprise Managed User, you cannot access this content (createIssue)".
+  Project inspection is separately blocked because the authenticated token lacks read:project.
+  No issue/Project was created, and no account/scope changes or alternate-account workaround occurred.
+- Repository paths for the Unity implementation and guide:
+  https://github.com/Zanark/TrickRoom/blob/main/TODO/30_UNITY_BRIDGE.todo
+  https://github.com/Zanark/TrickRoom/blob/main/docs/18-unity-bridge.md
+
+## Completion log
+- 2026-11-08 - Corrected recursive sender/receiver hips gating reported by the owner.
+  Segmented sample now displays eligible head/face/shoulders/arms with invisible untracked rest
+  anchors, preserving current rotations. Native partial/head-expression qualification passed;
+  rebuilt complete player installed without stopping user processes or replacing the source scene.
+- 2026-11-08 - Delivered persistently authored scene/materials and rebuilt player; existing GUI
+  now publishes the same Runtime input, exposes safe tracking debug and Unity-applied status.
+  Native/GUI qualification and calibration-reset regression passed. Owner hardware/manual/art
+  acceptance and authorized remote mirroring remain open; old ghost defects are untouched.
+- 2026-11-08 - Owner's empty-scene report prompted a direct asset/metadata inspection:
+  the saved scene has only the bootstrap. Room/camera/mannequin are generated during Play,
+  not saved for Edit Mode layout. Guide clarified; no runtime or scene change/owner acceptance.
+- 2026-11-08 - Corrected the user-reported EndConnect crash after reproducing it on shipped
+  Unity Mono. Portable/Mono lifecycle and fresh native build/player checks passed; fixed binary
+  promoted without interrupting a user Editor/player or discarding the earlier build.
+- 2026-11-08 05:38 +05:30 - GitHub issue mirroring blocked by Enterprise Managed User
+  createIssue authorization; Project listing lacks read:project. Canonical TODO remains local.
+- 2026-11-08 05:37 +05:30 - Native Editor158 checks/build and actual GPU player integration
+  passed after fixing a player-only stripped shader, preserving primitive components and bounding
+  the camera/render comparison. Native profiler multicast is disabled and listening is loopback.
+  Safe normal-player launcher passed; owner morning visual/manual review remains pending.
+- 2026-11-08 05:10 +05:30 - Started the user-approved bounded integration. Existing Studio,
+  video export, private context and unrelated ghost renderer defects are outside this change.

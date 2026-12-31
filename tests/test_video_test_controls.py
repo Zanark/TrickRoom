@@ -8,7 +8,7 @@ from trickroom.camera import CaptureStatus
 from trickroom.demo import demo_observation
 from trickroom.render import Renderer, StageOptions
 from trickroom.runtime import RuntimeStatus
-from trickroom.studio import Studio
+from trickroom.studio import IP_INPUT, LOCAL_INPUT, Studio
 
 
 class Variable:
@@ -34,6 +34,8 @@ def studio(monkeypatch, tmp_path):
     app._model_report = None
     app._render_command = lambda action: action()
     app.source = Variable("")
+    app.camera_input = Variable(IP_INPUT)
+    app.camera_device = Variable("0")
     app.username = Variable("unused-test-user")
     app.password = Variable("unused-test-password")
     app.rotation = Variable("none")
@@ -46,7 +48,18 @@ def studio(monkeypatch, tmp_path):
     app.message = Variable("Ready")
     app.debug_options = {"input": Variable(False)}
     app.demo = True
-    for name in ("connect_button", "demo_button", "video_button", "replay_button"):
+    for name in (
+        "connect_button",
+        "demo_button",
+        "video_button",
+        "replay_button",
+        "camera_selector",
+        "camera_device_entry",
+        "source_entry",
+        "reveal_source_button",
+        "username_entry",
+        "password_entry",
+    ):
         setattr(app, name, Mock())
 
     def runtime(source, *_args, start_position=0.0, paused=False):
@@ -67,13 +80,87 @@ def video(tmp_path):
     return path
 
 
+def test_local_camera_choice_preserves_network_fields_and_opens_only_on_connect(studio):
+    url = "http://example.invalid:8080/video"
+    studio.source.set(url)
+    studio.camera_input.set(LOCAL_INPUT)
+    studio.select_camera_input()
+    assert studio.runtime is None and studio.demo
+    assert studio.source.get() == url
+    assert studio.username.get() == "unused-test-user"
+    assert studio.password.get() == "unused-test-password"
+    studio.source_entry.configure.assert_called_with(state="disabled")
+    studio.password_entry.configure.assert_called_with(state="disabled")
+    studio.camera_device_entry.configure.assert_called_with(state="normal")
+    studio.connect()
+    source = studio.runtime.camera.source
+    assert source.kind == "device" and source.location == 0
+    assert type(source.location) is int
+    assert source.username == source.password == ""
+    studio.runtime.enable_input_preview.assert_called_once_with(False)
+    studio.camera_selector.configure.assert_called_with(state="disabled")
+    assert url not in studio.message.get()
+
+
+def test_switching_back_to_ip_keeps_auth_and_does_not_reopen_local_camera(studio):
+    studio.source.set("http://example.invalid:8080")
+    studio.camera_input.set(LOCAL_INPUT)
+    studio.camera_device.set("2")
+    studio.connect()
+    assert studio.runtime.camera.source.location == 2
+    studio.runtime.alive = False
+    studio._connection_buttons(True)
+    studio.camera_input.set(IP_INPUT)
+    studio.select_camera_input()
+    assert studio.camera_device.get() == "2"
+    studio.source_entry.configure.assert_called_with(state="normal")
+    studio.camera_device_entry.configure.assert_called_with(state="disabled")
+    studio.connect()
+    source = studio.runtime.camera.source
+    assert source.kind == "mjpeg" and source.location == "http://example.invalid:8080/video"
+    assert source.username == "unused-test-user" and source.password == "unused-test-password"
+    studio.runtime.enable_input_preview.assert_called_once_with(False)
+
+
+@pytest.mark.parametrize("device", ("", "-1", "1000", "0.5", "http://secret.invalid/video"))
+def test_invalid_local_number_cannot_fall_back_to_configured_ip_input(studio, device):
+    studio.source.set("http://example.invalid/video")
+    studio.camera_input.set(LOCAL_INPUT)
+    studio.camera_device.set(device)
+    studio.connect()
+    assert studio.runtime is None and studio.demo
+    assert "device number from 0 to 999" in studio.message.get()
+    assert "secret" not in studio.message.get()
+    studio.renderer.reset_motion.assert_not_called()
+
+
+def test_camera_choices_cannot_interrupt_running_or_disconnecting_input(studio):
+    studio.camera_input.set(LOCAL_INPUT)
+    studio.connect()
+    first = studio.runtime
+    studio.camera_input.set(IP_INPUT)
+    studio.source.set("http://example.invalid/video")
+    studio.select_camera_input()
+    studio.connect()
+    assert studio.runtime is first
+    first.stop.assert_not_called()
+    assert "Disconnect and wait" in studio.message.get()
+    studio.camera_selector.configure.assert_called_with(state="disabled")
+    first.alive = False
+    studio._disconnecting = True
+    studio.connect()
+    assert studio.runtime is first
+
+
 def test_picker_routes_local_video_through_tracking_not_scripted_demo(
     studio, monkeypatch, tmp_path
 ):
     path = video(tmp_path)
     dialog = Mock(return_value=str(path))
     monkeypatch.setattr("trickroom.studio.filedialog.askopenfilename", dialog)
+    studio.camera_input.set(LOCAL_INPUT)
     studio.choose_test_video()
+    assert studio.camera_input.get() == IP_INPUT
     assert studio.runtime.camera.source.kind == "file"
     assert studio.runtime.camera.source.location == str(path.resolve())
     assert studio.runtime.camera.source.username == studio.runtime.camera.source.password == ""

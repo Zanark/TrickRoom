@@ -5,6 +5,53 @@ Milestone: M1 prototype and M2 model support complete locally; final art and int
 Dependencies: None
 
 ## Current state
+- Workstream36 is DONE locally: T saves a performance, V records the active Godot shot,
+  and Home / O cue new passes. Verified a sender-free second process, two 241-frame films,
+  simultaneous recording, public-still replay, 69 focused cases and Ruff. Silent real-time
+  output, not a unique-frame-rate guarantee or physical-camera qualification.
+- Workstream35 is DONE locally: Open-Godot-Editor.cmd shows an untracked character before
+  Play, saved cameras work in the game, and C / J compare optional jogger motion in Demo.
+  This is a spring response, not cloth collision or owner approval.
+- Workstream34 is DONE locally: Start-Godot.cmd runs Studio and a Godot 4.5.1 stage.
+  The bundled and supplied GLBs moved with synthetic poses; real inference on a public
+  fixture reached both rigs. Independent A/B shots, fly, orbit, clean mode, partial
+  visibility and loss checks passed. Physical cameras, OBS and owner review remain separate.
+- Workstream33 modern shell is implemented; IN_PROGRESS for performance/owner acceptance/mirroring.
+  HarborDaylight/DeepSeaFoam, sun/moon, rounded native controls, sidebar/stage/inspector, optional
+  auth and hidden finder preserve detailed controls/privacy.30focused cases/Ruff and35native
+  groups at normal/1.5x/2x pass; fresh GUI -> D3D11 player98requests/227snapshots/0errors.
+  Controlled steady-state budgets pass, but cached-switch p9560.46ms exceeds the unchanged50ms
+  target in the HarborDaylight-initialized run (Deep-initialized49.43ms); both alternate themes.
+  Overall benchmark false; no maximum-FPS claim.
+  Reviewed synthetic captures are not owner visual/live acceptance. See33 and docs\20-modern-studio.md.
+- Workstream32 engineering is complete locally; IN_PROGRESS for owner acceptance/mirroring.
+  Five workspaces retain all nine sections; static-label finder, source-specific fields,
+  numeric gains/FOV/speed and persistent body/face/raw status reduce the everyday control load.
+  Final134focused cases/Ruff,28native groups and fresh GUI -> D3D11 player qualification pass.
+  Corrected native TFrame tab stops and an actually unmapped raw-status footer; final minimum
+  raw-OFF/ON visibility passes. No physical-camera/human/art approval or old ghost defect fix.
+  See32_STUDIO_WORKSPACES.todo, docs\19-studio-workspaces.md and its scoped receipt.
+- Workstream31 implements explicit Laptop / USB camera and IP Webcam / video file choices in
+  Studio, retaining existing DirectShow/MJPEG backends; Unity GUI output now reuses that Runtime.
+  Local defaults to device0; selecting alone opens nothing.115focused cases and15real-Tk mock
+  control groups pass. Local engineering is complete; remote mirroring is blocked. Physical-camera
+  qualification is separate and remains paused. See31_LOCAL_CAMERA_SELECTION.todo for evidence.
+- Workstream30 engineering is complete locally; IN_PROGRESS for owner acceptance. Actual
+  Unity6000.3.28f1 project, dummy room, independent camera and Windows player are ready.
+  Latest increment persists the room/rest preview/materials and adds09GUI-owned Unity output,
+  safe skeleton/face shortcut and applied tracking HUD.91focused cases,352native assertions
+  and actual Tk -> D3D11 player qualification pass;0Unity/Tk errors and stale/shutdown clearing.
+  One Runtime feeds both outputs; pending source reset cannot copy old facial calibration.
+  Latest partial-input correction keeps eligible head/shoulders/arms visible without hips;
+  missing torso/legs stay hidden.66focused cases,440native assertions/build and230D3D11 snapshots
+  pass, including actual partial head/expressions, conservative generic gating and loss clearing.
+  Existing scene layout preserved; complete rebuilt player qualified and earlier build backed up.
+  Installed assets/complete player match staging; original scene/previous build preserved.
+  The earlier milestones below remain historical scoped results, not fresh full-suite counts.
+  163Python tests,549portable C# assertions,158native Editor checks/build and427-snapshot
+  D3D11 synthetic integration pass. See30_UNITY_BRIDGE.todo; no user-avatar/live qualification.
+  The later receiver shutdown correction passes558portable assertions,1000connect/dispose
+  iterations on Unity Mono and a fresh158-check build/217-snapshot player qualification.
 - Workstream29 is IN_PROGRESS: a movable ghost camera renders an imported rig and the room from
   any viewpoint, and Studio section08 flies it with WASD and the mouse. One pose from six angles
   gives six distinct populated images; a real Studio window moved1.554m on W with no callback
@@ -105,6 +152,13 @@ Dependencies: None
 27_HEAD_TRACKING_HANDOVER.todo DONE        Face-to-pose head orientation without stale rotation
 28_STAGE_BASE_DISTANCE.todo    IN_PROGRESS Base-distance stage anchoring and room-consistent size
 29_GHOST_CAMERA.todo           IN_PROGRESS Movable ghost camera for framing shots from any angle
+30_UNITY_BRIDGE.todo           IN_PROGRESS M4 Loopback poses, ready-made Unity studio and independent camera
+31_LOCAL_CAMERA_SELECTION.todo IN_PROGRESS M4 Explicit laptop/USB and IP Webcam source choices
+32_STUDIO_WORKSPACES.todo      IN_PROGRESS M4 Task workspaces, control discovery and persistent status
+33_STUDIO_VISUAL_DESIGN.todo   IN_PROGRESS M4 Modern named themes; cached-switch/owner acceptance open
+34_GODOT_STAGE.todo           DONE        M5 Godot mocap stage and independent filming angles
+35_GODOT_DIRECTOR.todo        DONE        M5 Full editor scene, saved shots and optional jogger motion
+36_PERFORMANCE_TAKES.todo     DONE        M5 Saved motion, replay and live or re-filmed clean video
 
 ## Rules
 Stable IDs; do not renumber. Dependencies are relative filenames and hard prerequisites.

@@ -1,0 +1,70 @@
+# Modern Studio visual design
+
+Status: IN_PROGRESS
+Milestone: M4 Modern desktop shell without losing tracking or expert controls
+Dependencies: 32_STUDIO_WORKSPACES.todo, 30_UNITY_BRIDGE.todo
+
+## Purpose
+Replace the visibly dated Studio appearance rejected by the owner with a refined,
+Material/Apple-inspired desktop composition. This is a visual and interaction redesign,
+not a new tracker, rig, final avatar or claim of subjective design approval.
+
+## Tasks
+- [x] Read the complete Studio coordinator and native navigation/renderer/privacy checks.
+- [x] Research visual hierarchy, spacing, progressive disclosure and semantic surfaces.
+- [x] Choose a local rounded desktop skin over existing native ttk controls.
+- [x] Build sidebar navigation, stage chrome, a settings inspector and sun/moon themes.
+- [x] Preserve the nine sections, detailed controls, labels-only search and single state.
+- [x] Qualify theme changes, native keyboard/focus, scrolling and minimum-size geometry.
+- [x] Review actual original synthetic screenshots rather than a mockup alone.
+- [x] Requalify the GUI-to-Unity partial-tracking path without a physical camera.
+- [x] Compare both themes with a read-only legacy baseline at the same drawable size.
+- [ ] Meet the unchanged50ms cached theme-switch p95 target in both themes.
+- [x] Publish scoped evidence, docs, journal and owned continuity.
+- [ ] Obtain owner visual/usability acceptance.
+- [ ] Mirror the workstream to GitHub issues/Projects when authorized.
+
+## Acceptance criteria
+- The old boxy navy inspector and crowded tabs are replaced, not merely recoloured.
+- HarborDaylight/DeepSeaFoam have sun/moon icons, readable states and visible keyboard focus.
+- All controls remain accessible and bound to their original session variables.
+- Theme/navigation/discovery never starts capture or resets input, calibration or settings.
+- Raw camera remains default-off, separate from rendering and visibly warned when enabled.
+- Stage chrome is outside the synthetic image; rendering uses the drawable viewport size.
+- Native Windows synthetic evidence and engineering checks remain distinct from physical
+  tracking, macOS/Linux execution and subjective owner approval.
+- No sibling environments, camera defaults, source media or Unity scenes are modified.
+- Preserve measured steady-state responsiveness/render throughput and qualify theme switching.
+  Native update p95 <= max(worst legacy *1.15, legacy +2ms), heartbeat p95 <=50ms,
+  renderer throughput >=95% of slower bracketing legacy, cached switch p95 <=50ms.
+  These bounded engineering gates are not maximum-FPS or live-input latency guarantees.
+
+## Completion evidence
+- Implementation: src\trickroom\ui_theme.py and src\trickroom\studio.py.
+- Native controls retain their original ttk classes and bindings; Pillow generates local
+  antialiased assets in memory. No new dependencies, downloaded fonts or web runtime.
+- Final focused30cases/Ruff pass;35native groups at normal/1.5x/2x startup font scaling,
+  zero callback errors and actual visible dark-stage pixels at all scales.
+- Reviewed final own-window synthetic contact sheet and Motion capture. This is agent inspection,
+  not owner aesthetic acceptance or OS/multi-monitor accessibility qualification.
+- Fresh final GUI -> installed D3D11 player passes98requests/227snapshots, actual partial
+  head/expressions, independent camera, loss clearing and owned shutdown;0Unity/Tk errors.
+- Controlled steady-state comparison passes both themes; cached assets reused. Current switch
+  p95: HarborDaylight60.46ms (FAIL), DeepSeaFoam49.43ms (PASS). Overall performance false.
+  Do not weaken the50ms target or describe the full benchmark as passing.
+- Each cached-switch sequence alternates both themes; the label identifies its initial theme,
+  not isolated switch direction. These short run-level samples do not explain the difference.
+- Source/evidence/limitations: docs\20-modern-studio.md and
+  docs\evidence\studio-modern-validation.json. Failed optimization reports retained in .local.
+- Existing GitHub createIssue authorization/read:project restrictions still block mirroring.
+
+## Completion log
+- 2026-11-08: Owner explicitly rejected the previous UI appearance. Started a substantive
+  shell/component redesign; TODO32 remains earlier engineering evidence, not aesthetic approval.
+- 2026-11-08: Implemented the first modern light/dark shell. Native/visual qualification next.
+- 2026-11-08/09: Precompiled both themes; replaced tiled button/card/field/badge backgrounds with
+  native fills and cached fixed corners. A wide slider track retains native minimum dimensions.
+  Mapped setup fitting covers both source paths without another timer. Final native and fresh
+  GUI/player qualification pass; published synthetic review/evidence, not physical camera/art proof.
+  One HarborDaylight-initialized switch sequence still exceeds50ms; performance and owner
+  acceptance remain open.

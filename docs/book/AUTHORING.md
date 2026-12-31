@@ -1133,9 +1133,10 @@ were observed in the real Blender export and are not treated as missing data.
 | Clips / maximum duration | 16 / 600 seconds |
 | Animation keys, all channels combined | 100,000 |
 
-Use these limits to plan an export, not to justify filling every budget. The renderer's
-performance also depends on texture size, material count, CPU skinning and graphics readback.
-A small clean asset is easier to validate and more appropriate for the desired aesthetic.
+The Python importer also applies a 10,000,000 ceiling to embedded buffer lengths and
+view offsets and lengths. An INTEGER diagnostic can mean a valid integer is too large.
+The 64 MiB container limit alone is not sufficient. Do not alter the declared size of
+valid binary data. Chapter 24 distinguishes the separate Godot stage from this renderer.
 
 ### Read the diagnostic code
 
@@ -1177,9 +1178,9 @@ selection, recalibration, a report viewer and a return-to-built-in control. Impo
 runs off the UI thread; committing the completed asset and graphics resources occurs on
 the presentation thread.
 
-Click any numbered section header to expand or collapse it. Input starts open; the others
-start folded. Expand all/Collapse all sit above the scroll area. Folding retains settings,
-calibration and active sessions; it does not disable private debug windows.
+The five workspaces keep the primary sections open. Click a section header to fold it.
+Folding retains settings, calibration and active sessions; it does not close private debug
+windows. The Studio image below shows an earlier layout, not the current navigation.
 
 **Rig Motion** controls world/image coordinates, limb constraints and optional loss handover.
 **Face Response** provides neutral/range capture and channel gains. Personal calibration is
@@ -1232,6 +1233,102 @@ Implementation: {{source:src/trickroom/studio.py::Studio.load_model}};
 {{source:src/trickroom/render.py::Renderer.set_model}};
 {{source:src/trickroom/graphics_worker.py::GraphicsWorker._run}};
 {{source:src/trickroom/cli.py::headless}}.
+
+### Film a GLB without rendering it twice
+
+To test a compatible character in Godot, drop its GLB onto `Start-Godot.cmd`. Without a
+file the launcher uses the included Blender conformance rig. Watch the Godot stage rather
+than the simpler Studio preview. The pair starts in demo mode. No physical camera opens
+until you connect one in Studio. Choose a local recording instead to rehearse a shot.
+
+The two programs share a rig, not a rendered image. Python reads the hierarchy and static
+controls. Godot verifies the character bytes, loads the skin and materials, then applies
+the incoming local rotations and named expressions. Embedded actions do not play over the
+performance. The stage requires canonical direct bone parents, an identity armature root
+and all twelve named morph controls. It is not a general importer for arbitrary rigs or
+a way to change the Python export budgets. See the [Godot guide](../21-godot-stage.md).
+
+![G24-1. The same scripted Blender rig from two lenses and a rear orbit. Face-only input removes the body, not the head. Godot 4.5.1, not live capture.](../images/godot-stage.png)
+
+Press **1** for the wide shot and **2** for a closer angle. Left-drag to orbit or press
+**Space** to let the shot travel by itself. The character faces the direction dictated by
+the pose. Press **H** for an unobstructed stage, not to start a recording. A fixed room
+mark replaces Studio's apparent-size fitting. The working volume is not a measured floor.
+
+For a saved opening shot, drop the same file on `Open-Godot-Editor.cmd`. The untracked
+editor figure lets you frame the room before Play. Move the 3D view, select Wide or
+Portrait under Cameras, then use **Ctrl+Alt+M** to align the actual camera. Preview and
+adjust its field of view, save and press **F5**. The rest figure is not saved into the
+room. Keep Studio open for Play and disconnect real input there when finished.
+
+### G24-Q1
+
+If an arm points forward and the virtual camera moves behind the character, which joint
+must rotate to keep the shot correct? Now remove the hip observations but keep a clear
+face. Should the entire character disappear? [Compare your prediction](#g24-a1).
+
+### G24-A1
+
+No joint should rotate because of a cut. Only the view changed. Compare the head's world
+orientation before and after the cut while feeding the same pose. Seeing different
+silhouettes alone cannot prove independence: a head could still turn to follow the lens.
+
+On the retry, the head can remain. Suppose the neck contributed 30 degrees and the local
+head contributed another 10 about the same axis. If the unavailable parent returns to
+zero, a local 10 would lose 30 degrees. Use 40 relative to the reset parent to preserve
+the observed world heading. In three dimensions the solver uses the inverse parent
+rotation, not general Euler-angle addition. The missing body stays hidden.
+[Return to the prediction](#g24-q1).
+
+### A second layer for the joggers
+
+The optional stage experiment needs a separate single-surface garment carrying both
+thighs and shins, not a body mesh containing sleeves and trousers together. The supplied
+cargo character works; the checkerboard fixture intentionally has no separate trousers.
+In Demo press **J** for a stepping cycle. Without moving the camera, press **C** to
+compare the same knee lifts with and without spring motion. Watch the side of a pocket
+just as the leg stops. The motion should die away, not oscillate forever.
+
+Only the garment gets a temporary skin copy. Its response tapers from a moving knee
+toward pinned hip and ankle centers. Try losing the legs: an old cloth pose should not
+come back on reacquisition. This is secondary motion, not a full fabric solver, and it
+does not change the required rig. See `godot/joggers.gd` and the stage guide.
+
+Implementation: {{source:src/trickroom/bridge/godot.py::load_stage_rig}};
+{{source:src/trickroom/assets/gltf.py::read_skeleton}};
+{{source:src/trickroom/bridge/rig.py::RigBinding.pose}};
+{{source:tools/start_godot.py::launch_stage}}. In the engine, see
+`godot/actor.gd` (bind and apply), `godot/cameras.gd` (cut and orbit) and
+`godot/tests/check_stage.gd` (pose and rendered-image comparisons).
+
+### Keep the gesture, change the shot
+
+Which recording would let you inspect the back of a sleeve after a wave? A movie has
+already thrown that view away. A motion take keeps the applied joint rotations, visible
+regions, expressions and optional garment offsets. It needs the same rig, but remembers
+neither the lens nor the camera image.
+
+In the running stage, press **T** twice around a gesture. Cue it with **Home**, select
+**1** and press **V** to film. At the end, cue it again, orbit behind the arm and repeat.
+The two silent videos belong to different folders. **O** reopens a take later. To film
+live, use **V** directly, with or without **T**. Disconnect the input in Studio when done.
+
+### G24-Q2
+
+A take has samples at 0, 80 and 210 milliseconds. Tracking is lost at 80 and returns
+at 210. You drag backward to 160. Should the elbow appear halfway between the poses?
+What if you stop exactly at 210? [Check the two instants](#g24-a2).
+
+### G24-A2
+
+At 160, the last sample at or before the cursor is the gap. Hide the elbow. At 210,
+use the new pose. A binary search in `godot/motion_take.gd` finds the first timestamp
+strictly greater than the cursor and steps back one. Even without a gap marker, a
+sample cannot outlive its remaining freshness. Moving the lens cannot fill in missing data.
+[Return to the two instants](#g24-q2).
+
+`godot/stage_movie.gd` records the clean 3D view beneath the controls. Late frames may
+repeat. Compare the pose at a particular time, not the number of video frames.
 
 ## 25. Live retargeting and calibration
 
@@ -1318,7 +1415,8 @@ show a boundary where unavailable regions are omitted. Plan topology and weights
 result is understandable, then evaluate the actual crop behavior. Do not deliberately
 misweight lower legs to hips to defeat the visibility gate.
 
-The optional **Relax lost limbs (not tracked)** mode preserves previously observed regions:
+The optional **Relax lost limbs (not tracked)** mode in the Python renderer, not the
+strict Godot stage, preserves previously observed regions:
 hold the last displayed rotation briefly, then blend to the authored rest pose. The HUD
 reports held/rest regions separately from measured joints. The rest pose can be a T-pose;
 it is not an automatically authored idle animation. Never-observed regions stay unavailable,

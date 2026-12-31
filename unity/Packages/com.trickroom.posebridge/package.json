@@ -1,0 +1,15 @@
+{
+  "name": "com.trickroom.posebridge",
+  "version": "0.1.0",
+  "displayName": "TrickRoom Loopback Pose Bridge",
+  "description": "Image-free, strict-loss pre-skin poses and an independent 3D demo studio.",
+  "unity": "6000.3",
+  "dependencies": {
+    "com.unity.modules.animation": "1.0.0",
+    "com.unity.modules.imageconversion": "1.0.0",
+    "com.unity.modules.imgui": "1.0.0",
+    "com.unity.modules.jsonserialize": "1.0.0",
+    "com.unity.modules.physics": "1.0.0"
+  },
+  "author": { "name": "TrickRoom contributors" }
+}

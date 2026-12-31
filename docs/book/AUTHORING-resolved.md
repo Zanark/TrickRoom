@@ -49,8 +49,8 @@ synthetic demo, exercise the facial states, and then qualify the actual phone fr
 those as different evidence classes. The final step requires your real environment and judgment.
 
 Implementation: `src/trickroom/assets/profile.py:99` (`RigProfile`);
-`src/trickroom/assets/gltf.py:820` (`load_asset`);
-`src/trickroom/assets/retarget.py:314` (`AvatarInstance`);
+`src/trickroom/assets/gltf.py:833` (`load_asset`);
+`src/trickroom/assets/retarget.py:326` (`AvatarInstance`);
 `src/trickroom/render.py:134` (`Renderer.load_model`);
 `tools/blender/export_character.py:19` (`export`).
 
@@ -111,7 +111,7 @@ If clips are correct but live movement is wrong, investigate mapping, bone axes,
 and the observed pose. This ordering avoids repeatedly changing art to compensate for a
 tracking condition.
 
-Implementation: `src/trickroom/assets/gltf.py:820` (`load_asset`);
+Implementation: `src/trickroom/assets/gltf.py:833` (`load_asset`);
 `src/trickroom/assets/animation.py:63` (`deform`);
 `src/trickroom/assets/retarget.py:145` (`retarget`);
 `src/trickroom/assets/presentation.py:133` (`present`);
@@ -157,8 +157,8 @@ The model's forward axis is not the camera's raw pixel direction. TrickRoom pres
 unmirrored inference and mirrors only the final presentation. This protects the meaning of
 left/right expression channels and bone mappings.
 
-Implementation: `src/trickroom/assets/gltf.py:242` (`_nodes`);
-`src/trickroom/assets/gltf.py:732` (`_rig`);
+Implementation: `src/trickroom/assets/gltf.py:244` (`_nodes`);
+`src/trickroom/assets/gltf.py:778` (`_rig`);
 `src/trickroom/assets/math3d.py:53` (`compose`);
 `src/trickroom/assets/math3d.py:60` (`decompose`);
 `tools/blender/export_character.py:19` (`export`).
@@ -207,7 +207,7 @@ Record which issues are silhouette, topology, weights, materials or tracking. Ch
 five categories simultaneously makes regression diagnosis unnecessarily difficult.
 
 Implementation: `src/trickroom/assets/profile.py:99` (`RigProfile`);
-`src/trickroom/assets/gltf.py:466` (`_primitives`);
+`src/trickroom/assets/gltf.py:468` (`_primitives`);
 `src/trickroom/assets/animation.py:63` (`deform`);
 `src/trickroom/assets/presentation.py:133` (`present`);
 `tools/blender/preflight.py:17` (`validate`).
@@ -254,7 +254,7 @@ Do not apply topology-changing modifiers after creating production shape keys un
 understand how all target vertex correspondence will be preserved. The reusable preflight
 asks for non-armature modifiers to be applied before the final export stage.
 
-Implementation: `src/trickroom/assets/gltf.py:466` (`_primitives`);
+Implementation: `src/trickroom/assets/gltf.py:468` (`_primitives`);
 `src/trickroom/assets/animation.py:63` (`deform`);
 `src/trickroom/assets/presentation.py:85` (`_batches`);
 `src/trickroom/raster.py:219` (`DepthRenderer.draw_textured`);
@@ -305,8 +305,8 @@ camera rigs or unrelated props. The supported node tree is limited to 256 nodes 
 of 64; each skin may reference at most 128 unique joints.
 
 Implementation: `src/trickroom/assets/profile.py:99` (`RigProfile`);
-`src/trickroom/assets/gltf.py:242` (`_nodes`);
-`src/trickroom/assets/gltf.py:732` (`_rig`);
+`src/trickroom/assets/gltf.py:244` (`_nodes`);
+`src/trickroom/assets/gltf.py:778` (`_rig`);
 `src/trickroom/assets/retarget.py:145` (`retarget`);
 `tools/blender/create_conformance_rig.py:20` (`create`).
 
@@ -352,7 +352,7 @@ Save a neutral authoring revision before binding, so a later bind mismatch has a
 reference instead of an uncertain collection of edits.
 
 Implementation: `src/trickroom/assets/math3d.py:77` (`rotation_between`);
-`src/trickroom/assets/gltf.py:732` (`_rig`);
+`src/trickroom/assets/gltf.py:778` (`_rig`);
 `src/trickroom/assets/retarget.py:145` (`retarget`);
 `tools/blender/preflight.py:17` (`validate`);
 `tools/blender/create_conformance_rig.py:20` (`create`).
@@ -398,8 +398,8 @@ The numerical test suite compares the technical fixture's skinned vertices with 
 evaluated geometry. This is stronger evidence than a screenshot that merely resembles a
 neutral character; keep both numerical and visual checks in your own acceptance process.
 
-Implementation: `src/trickroom/assets/gltf.py:441` (`_skins`);
-`src/trickroom/assets/gltf.py:820` (`load_asset`);
+Implementation: `src/trickroom/assets/gltf.py:443` (`_skins`);
+`src/trickroom/assets/gltf.py:833` (`load_asset`);
 `src/trickroom/assets/animation.py:63` (`deform`);
 `tools/blender/sample_conformance.py:12` (`sample`);
 `tools/verify_blender_models.py:26` (`verify`).
@@ -450,10 +450,10 @@ Plan where such cuts would be least distracting; do not weaken the rule just to 
 unqualified tracking behind a complete-looking character. The explicit **Relax lost limbs**
 option can instead display labelled held/rest rig poses; those are not new detections.
 
-Implementation: `src/trickroom/assets/gltf.py:466` (`_primitives`);
-`src/trickroom/assets/gltf.py:732` (`_rig`);
+Implementation: `src/trickroom/assets/gltf.py:468` (`_primitives`);
+`src/trickroom/assets/gltf.py:778` (`_rig`);
 `src/trickroom/assets/animation.py:63` (`deform`);
-`src/trickroom/assets/retarget.py:314` (`AvatarInstance`);
+`src/trickroom/assets/retarget.py:326` (`AvatarInstance`);
 `tools/blender/preflight.py:17` (`validate`).
 
 ## 10. Shoulder and elbow deformation
@@ -544,9 +544,9 @@ skinning; the latter tests how that skeleton reacts to the available observation
 
 Implementation: `src/trickroom/assets/profile.py:99` (`RigProfile`);
 `src/trickroom/assets/retarget.py:145` (`retarget`);
-`src/trickroom/assets/retarget.py:314` (`AvatarInstance`);
+`src/trickroom/assets/retarget.py:326` (`AvatarInstance`);
 `src/trickroom/assets/presentation.py:85` (`_batches`);
-`src/trickroom/room.py:151` (`draw_foot_shadows`).
+`src/trickroom/room.py:244` (`draw_foot_shadows`).
 
 ## 12. Clothing, hair and rigid accessories
 
@@ -589,8 +589,8 @@ Meshes may be split for useful rigid regions and material boundaries. The import
 require one combined body object. It does require that every rendered primitive belong to
 the character's driven hierarchy and that total resource limits remain within the contract.
 
-Implementation: `src/trickroom/assets/gltf.py:732` (`_rig`);
-`src/trickroom/assets/gltf.py:466` (`_primitives`);
+Implementation: `src/trickroom/assets/gltf.py:778` (`_rig`);
+`src/trickroom/assets/gltf.py:468` (`_primitives`);
 `src/trickroom/assets/animation.py:63` (`deform`);
 `tools/blender/preflight.py:17` (`validate`);
 `tools/blender/export_character.py:19` (`export`).
@@ -638,9 +638,9 @@ Inspect both a close-up and the intended output size. Check seams at the elbows,
 the mouth, behind the ears, on shoe soles and around a wrapped headphone band. A beautiful
 flat atlas is not sufficient if the visible UV orientation is wrong on the model.
 
-Implementation: `src/trickroom/assets/gltf.py:329` (`_textures`);
-`src/trickroom/assets/gltf.py:380` (`_materials`);
-`src/trickroom/assets/gltf.py:466` (`_primitives`);
+Implementation: `src/trickroom/assets/gltf.py:331` (`_textures`);
+`src/trickroom/assets/gltf.py:382` (`_materials`);
+`src/trickroom/assets/gltf.py:468` (`_primitives`);
 `src/trickroom/raster.py:219` (`DepthRenderer.draw_textured`);
 `tools/blender/create_conformance_rig.py:20` (`create`).
 
@@ -687,8 +687,8 @@ look richer than the delivered material. Compare the material's actual base colo
 not only the final beauty render. Keep an unlit reference variant if you need to separate
 texture correctness from lighting preference.
 
-Implementation: `src/trickroom/assets/gltf.py:380` (`_materials`);
-`src/trickroom/assets/gltf.py:329` (`_textures`);
+Implementation: `src/trickroom/assets/gltf.py:382` (`_materials`);
+`src/trickroom/assets/gltf.py:331` (`_textures`);
 `src/trickroom/assets/types.py:41` (`Material`);
 `src/trickroom/raster.py:219` (`DepthRenderer.draw_textured`);
 `tools/blender/preflight.py:17` (`validate`).
@@ -740,8 +740,8 @@ Facial tracking describes measured model coefficients, not an emotion diagnosis.
 channel does not mean the application inferred happiness or intent.
 
 Implementation: `src/trickroom/assets/profile.py:99` (`RigProfile`);
-`src/trickroom/assets/gltf.py:732` (`_rig`);
-`src/trickroom/assets/gltf.py:466` (`_primitives`);
+`src/trickroom/assets/gltf.py:778` (`_rig`);
+`src/trickroom/assets/gltf.py:468` (`_primitives`);
 `src/trickroom/assets/retarget.py:111` (`expression_weights`);
 `tools/blender/preflight.py:17` (`validate`).
 
@@ -885,7 +885,7 @@ tracking signal remains an estimate. Start with modest artistic amplitudes and q
 actual framing rather than exaggerating motion to disguise noise.
 
 Implementation: `src/trickroom/assets/profile.py:106` (`RigProfile.load`);
-`src/trickroom/assets/gltf.py:732` (`_rig`);
+`src/trickroom/assets/gltf.py:778` (`_rig`);
 `src/trickroom/assets/retarget.py:145` (`retarget`);
 `src/trickroom/assets/retarget.py:111` (`expression_weights`);
 `tools/verify_blender_models.py:26` (`verify`).
@@ -936,7 +936,7 @@ The conformance pipeline compares the sampled wave and facial clip against Blend
 evaluated vertex positions. Use the same principle for a production rig when an animation
 looks plausible but you need stronger evidence of interoperability.
 
-Implementation: `src/trickroom/assets/gltf.py:650` (`_clips`);
+Implementation: `src/trickroom/assets/gltf.py:652` (`_clips`);
 `src/trickroom/assets/animation.py:20` (`sample_clip`);
 `src/trickroom/assets/animation.py:48` (`global_transforms`);
 `tools/blender/export_character.py:19` (`export`);
@@ -983,9 +983,9 @@ does not make every `.blend` safe to execute with arbitrary scripts enabled. Kee
 automated exporter scoped to your own controlled source files and record what script
 and Blender version produced each delivery.
 
-Implementation: `src/trickroom/assets/gltf.py:820` (`load_asset`);
-`src/trickroom/assets/gltf.py:380` (`_materials`);
-`src/trickroom/assets/gltf.py:242` (`_nodes`);
+Implementation: `src/trickroom/assets/gltf.py:833` (`load_asset`);
+`src/trickroom/assets/gltf.py:382` (`_materials`);
+`src/trickroom/assets/gltf.py:244` (`_nodes`);
 `tools/blender/preflight.py:17` (`validate`);
 `tools/blender/export_character.py:19` (`export`).
 
@@ -1044,8 +1044,8 @@ hash and the import report. Keep the preceding known-good export until the new o
 Implementation: `tools/blender/preflight.py:17` (`validate`);
 `tools/blender/export_character.py:19` (`export`);
 `tools/blender/create_conformance_rig.py:20` (`create`);
-`src/trickroom/assets/gltf.py:820` (`load_asset`);
-`src/trickroom/cli.py:264` (`main`).
+`src/trickroom/assets/gltf.py:833` (`load_asset`);
+`src/trickroom/cli.py:308` (`main`).
 
 ## 22. Mapping an existing rig
 
@@ -1101,10 +1101,10 @@ mapping and revalidate. An old sidecar found automatically beside a new model ca
 as harmful as an incorrect explicit profile, even though the JSON itself parses.
 
 Implementation: `src/trickroom/assets/profile.py:106` (`RigProfile.load`);
-`src/trickroom/assets/gltf.py:732` (`_rig`);
+`src/trickroom/assets/gltf.py:778` (`_rig`);
 `src/trickroom/render.py:134` (`Renderer.load_model`);
-`src/trickroom/studio.py:575` (`Studio.load_model`);
-`src/trickroom/cli.py:264` (`main`).
+`src/trickroom/studio.py:1451` (`Studio.load_model`);
+`src/trickroom/cli.py:308` (`main`).
 
 ## 23. Import validation and resource budgets
 
@@ -1133,9 +1133,10 @@ were observed in the real Blender export and are not treated as missing data.
 | Clips / maximum duration | 16 / 600 seconds |
 | Animation keys, all channels combined | 100,000 |
 
-Use these limits to plan an export, not to justify filling every budget. The renderer's
-performance also depends on texture size, material count, CPU skinning and graphics readback.
-A small clean asset is easier to validate and more appropriate for the desired aesthetic.
+The Python importer also applies a 10,000,000 ceiling to embedded buffer lengths and
+view offsets and lengths. An INTEGER diagnostic can mean a valid integer is too large.
+The 64 MiB container limit alone is not sufficient. Do not alter the declared size of
+valid binary data. Chapter 24 distinguishes the separate Godot stage from this renderer.
 
 ### Read the diagnostic code
 
@@ -1152,10 +1153,10 @@ sandboxed. Keep authoring/export inputs under your control, and do not publish a
 without verifying its asset provenance and intended rights.
 
 Implementation: `src/trickroom/assets/gltf.py:78` (`read_glb`);
-`src/trickroom/assets/gltf.py:167` (`Accessors.read`);
-`src/trickroom/assets/gltf.py:466` (`_primitives`);
+`src/trickroom/assets/gltf.py:169` (`Accessors.read`);
+`src/trickroom/assets/gltf.py:468` (`_primitives`);
 `src/trickroom/assets/profile.py:99` (`RigProfile`);
-`src/trickroom/studio.py:600` (`Studio._poll_model`).
+`src/trickroom/studio.py:1476` (`Studio._poll_model`).
 
 ## 24. Load and inspect the model in TrickRoom
 
@@ -1177,9 +1178,9 @@ selection, recalibration, a report viewer and a return-to-built-in control. Impo
 runs off the UI thread; committing the completed asset and graphics resources occurs on
 the presentation thread.
 
-Click any numbered section header to expand or collapse it. Input starts open; the others
-start folded. Expand all/Collapse all sit above the scroll area. Folding retains settings,
-calibration and active sessions; it does not disable private debug windows.
+The five workspaces keep the primary sections open. Click a section header to fold it.
+Folding retains settings, calibration and active sessions; it does not close private debug
+windows. The Studio image below shows an earlier layout, not the current navigation.
 
 **Rig Motion** controls world/image coordinates, limb constraints and optional loss handover.
 **Face Response** provides neutral/range capture and channel gains. Personal calibration is
@@ -1224,14 +1225,110 @@ panel. Invalid imports retain the previous model. Use **Use built-in** to return
 reference avatar; model textures are released when switching. Closing during an import
 is handled as a bounded lifecycle operation, not an excuse to leave a loader or camera running.
 
-Implementation: `src/trickroom/studio.py:575` (`Studio.load_model`);
-`src/trickroom/studio.py:600` (`Studio._poll_model`);
-`src/trickroom/studio.py:662` (`Studio.change_model_mode`);
-`src/trickroom/studio.py:864` (`Studio.seek_playback`);
-`src/trickroom/camera.py:393` (`Camera._read_recording`);
+Implementation: `src/trickroom/studio.py:1451` (`Studio.load_model`);
+`src/trickroom/studio.py:1476` (`Studio._poll_model`);
+`src/trickroom/studio.py:1538` (`Studio.change_model_mode`);
+`src/trickroom/studio.py:1789` (`Studio.seek_playback`);
+`src/trickroom/camera.py:407` (`Camera._read_recording`);
 `src/trickroom/render.py:142` (`Renderer.set_model`);
-`src/trickroom/graphics_worker.py:63` (`GraphicsWorker._run`);
-`src/trickroom/cli.py:138` (`headless`).
+`src/trickroom/graphics_worker.py:65` (`GraphicsWorker._run`);
+`src/trickroom/cli.py:182` (`headless`).
+
+### Film a GLB without rendering it twice
+
+To test a compatible character in Godot, drop its GLB onto `Start-Godot.cmd`. Without a
+file the launcher uses the included Blender conformance rig. Watch the Godot stage rather
+than the simpler Studio preview. The pair starts in demo mode. No physical camera opens
+until you connect one in Studio. Choose a local recording instead to rehearse a shot.
+
+The two programs share a rig, not a rendered image. Python reads the hierarchy and static
+controls. Godot verifies the character bytes, loads the skin and materials, then applies
+the incoming local rotations and named expressions. Embedded actions do not play over the
+performance. The stage requires canonical direct bone parents, an identity armature root
+and all twelve named morph controls. It is not a general importer for arbitrary rigs or
+a way to change the Python export budgets. See the [Godot guide](../21-godot-stage.md).
+
+![G24-1. The same scripted Blender rig from two lenses and a rear orbit. Face-only input removes the body, not the head. Godot 4.5.1, not live capture.](../images/godot-stage.png)
+
+Press **1** for the wide shot and **2** for a closer angle. Left-drag to orbit or press
+**Space** to let the shot travel by itself. The character faces the direction dictated by
+the pose. Press **H** for an unobstructed stage, not to start a recording. A fixed room
+mark replaces Studio's apparent-size fitting. The working volume is not a measured floor.
+
+For a saved opening shot, drop the same file on `Open-Godot-Editor.cmd`. The untracked
+editor figure lets you frame the room before Play. Move the 3D view, select Wide or
+Portrait under Cameras, then use **Ctrl+Alt+M** to align the actual camera. Preview and
+adjust its field of view, save and press **F5**. The rest figure is not saved into the
+room. Keep Studio open for Play and disconnect real input there when finished.
+
+### G24-Q1
+
+If an arm points forward and the virtual camera moves behind the character, which joint
+must rotate to keep the shot correct? Now remove the hip observations but keep a clear
+face. Should the entire character disappear? [Compare your prediction](#g24-a1).
+
+### G24-A1
+
+No joint should rotate because of a cut. Only the view changed. Compare the head's world
+orientation before and after the cut while feeding the same pose. Seeing different
+silhouettes alone cannot prove independence: a head could still turn to follow the lens.
+
+On the retry, the head can remain. Suppose the neck contributed 30 degrees and the local
+head contributed another 10 about the same axis. If the unavailable parent returns to
+zero, a local 10 would lose 30 degrees. Use 40 relative to the reset parent to preserve
+the observed world heading. In three dimensions the solver uses the inverse parent
+rotation, not general Euler-angle addition. The missing body stays hidden.
+[Return to the prediction](#g24-q1).
+
+### A second layer for the joggers
+
+The optional stage experiment needs a separate single-surface garment carrying both
+thighs and shins, not a body mesh containing sleeves and trousers together. The supplied
+cargo character works; the checkerboard fixture intentionally has no separate trousers.
+In Demo press **J** for a stepping cycle. Without moving the camera, press **C** to
+compare the same knee lifts with and without spring motion. Watch the side of a pocket
+just as the leg stops. The motion should die away, not oscillate forever.
+
+Only the garment gets a temporary skin copy. Its response tapers from a moving knee
+toward pinned hip and ankle centers. Try losing the legs: an old cloth pose should not
+come back on reacquisition. This is secondary motion, not a full fabric solver, and it
+does not change the required rig. See `godot/joggers.gd` and the stage guide.
+
+Implementation: `src/trickroom/bridge/godot.py:60` (`load_stage_rig`);
+`src/trickroom/assets/gltf.py:734` (`read_skeleton`);
+`src/trickroom/bridge/rig.py:148` (`RigBinding.pose`);
+`tools/start_godot.py:61` (`launch_stage`). In the engine, see
+`godot/actor.gd` (bind and apply), `godot/cameras.gd` (cut and orbit) and
+`godot/tests/check_stage.gd` (pose and rendered-image comparisons).
+
+### Keep the gesture, change the shot
+
+Which recording would let you inspect the back of a sleeve after a wave? A movie has
+already thrown that view away. A motion take keeps the applied joint rotations, visible
+regions, expressions and optional garment offsets. It needs the same rig, but remembers
+neither the lens nor the camera image.
+
+In the running stage, press **T** twice around a gesture. Cue it with **Home**, select
+**1** and press **V** to film. At the end, cue it again, orbit behind the arm and repeat.
+The two silent videos belong to different folders. **O** reopens a take later. To film
+live, use **V** directly, with or without **T**. Disconnect the input in Studio when done.
+
+### G24-Q2
+
+A take has samples at 0, 80 and 210 milliseconds. Tracking is lost at 80 and returns
+at 210. You drag backward to 160. Should the elbow appear halfway between the poses?
+What if you stop exactly at 210? [Check the two instants](#g24-a2).
+
+### G24-A2
+
+At 160, the last sample at or before the cursor is the gap. Hide the elbow. At 210,
+use the new pose. A binary search in `godot/motion_take.gd` finds the first timestamp
+strictly greater than the cursor and steps back one. Even without a gap marker, a
+sample cannot outlive its remaining freshness. Moving the lens cannot fill in missing data.
+[Return to the two instants](#g24-q2).
+
+`godot/stage_movie.gd` records the clean 3D view beneath the controls. Late frames may
+repeat. Compare the pose at a particular time, not the number of video frames.
 
 ## 25. Live retargeting and calibration
 
@@ -1296,7 +1393,7 @@ animation range that those observations cannot reliably support.
 
 Implementation: `src/trickroom/assets/presentation.py:22` (`calibration_ratio`);
 `src/trickroom/assets/presentation.py:133` (`present`);
-`src/trickroom/assets/retarget.py:386` (`AvatarInstance.update_scale`);
+`src/trickroom/assets/retarget.py:403` (`AvatarInstance.update_scale`);
 `src/trickroom/assets/motion.py:41` (`RigMotion`);
 `src/trickroom/assets/kinematics.py:23` (`solve_limb`).
 
@@ -1318,7 +1415,8 @@ show a boundary where unavailable regions are omitted. Plan topology and weights
 result is understandable, then evaluate the actual crop behavior. Do not deliberately
 misweight lower legs to hips to defeat the visibility gate.
 
-The optional **Relax lost limbs (not tracked)** mode preserves previously observed regions:
+The optional **Relax lost limbs (not tracked)** mode in the Python renderer, not the
+strict Godot stage, preserves previously observed regions:
 hold the last displayed rotation briefly, then blend to the authored rest pose. The HUD
 reports held/rest regions separately from measured joints. The rest pose can be a T-pose;
 it is not an automatically authored idle animation. Never-observed regions stay unavailable,
@@ -1363,8 +1461,8 @@ source; neither a synthetic demo nor a public still can certify your actual envi
 Implementation: `src/trickroom/state.py:89` (`Point.usable`);
 `src/trickroom/state.py:153` (`Observation.body_status`);
 `src/trickroom/assets/retarget.py:76` (`availability`);
-`src/trickroom/assets/retarget.py:413` (`AvatarInstance.evaluate`);
-`src/trickroom/studio.py:1180` (`Studio._publish_draw`);
+`src/trickroom/assets/retarget.py:478` (`AvatarInstance.evaluate`);
+`src/trickroom/studio.py:2242` (`Studio._publish_draw`);
 `src/trickroom/render.py:152` (`Renderer.render`).
 
 ## 27. A validation ladder that isolates failures
@@ -1418,7 +1516,7 @@ Implementation: `tools/blender/preflight.py:17` (`validate`);
 `tools/blender/sample_conformance.py:12` (`sample`);
 `tools/verify_blender_models.py:26` (`verify`);
 `tools/check_model_studio.py:16` (`check`);
-`src/trickroom/assets/gltf.py:820` (`load_asset`).
+`src/trickroom/assets/gltf.py:833` (`load_asset`).
 
 ## 28. Troubleshoot by symptom and evidence
 
@@ -1471,8 +1569,8 @@ iterate safely, but do not mistake a still-visible old character for successful 
 of the rejected file. Read the import message and report hash.
 
 Implementation: `src/trickroom/assets/profile.py:92` (`AssetError`);
-`src/trickroom/assets/gltf.py:820` (`load_asset`);
-`src/trickroom/studio.py:600` (`Studio._poll_model`);
+`src/trickroom/assets/gltf.py:833` (`load_asset`);
+`src/trickroom/studio.py:1476` (`Studio._poll_model`);
 `src/trickroom/raster.py:219` (`DepthRenderer.draw_textured`);
 `tools/verify_blender_models.py:26` (`verify`).
 
@@ -1527,7 +1625,7 @@ approved while a new camera configuration still needs testing, or technically va
 its proportions and expressions still need creative revision.
 
 Implementation: `src/trickroom/assets/animation.py:63` (`deform`);
-`src/trickroom/assets/retarget.py:413` (`AvatarInstance.evaluate`);
+`src/trickroom/assets/retarget.py:478` (`AvatarInstance.evaluate`);
 `src/trickroom/raster.py:219` (`DepthRenderer.draw_textured`);
 `tools/verify_stream.py:28` (`check`);
 `tools/record_evidence.py:21` (`record`).
@@ -1598,7 +1696,7 @@ Implementation: `tools/blender/create_conformance_rig.py:20` (`create`);
 `tools/blender/export_character.py:19` (`export`);
 `tools/blender/sample_conformance.py:12` (`sample`);
 `tools/verify_blender_models.py:26` (`verify`);
-`src/trickroom/assets/gltf.py:820` (`load_asset`).
+`src/trickroom/assets/gltf.py:833` (`load_asset`).
 
 ## 31. Workshop: construct the export skeleton
 
@@ -1660,7 +1758,7 @@ the final art and facial work depend on them.
 Implementation: `tools/blender/create_conformance_rig.py:20` (`create`);
 `tools/blender/preflight.py:17` (`validate`);
 `src/trickroom/assets/profile.py:99` (`RigProfile`);
-`src/trickroom/assets/gltf.py:732` (`_rig`);
+`src/trickroom/assets/gltf.py:778` (`_rig`);
 `src/trickroom/assets/math3d.py:53` (`compose`).
 
 ## 32. Workshop: bind and clean the weights
@@ -1716,7 +1814,7 @@ parity until you align the modes or add an explicit supported implementation.
 
 Implementation: `tools/blender/preflight.py:17` (`validate`);
 `tools/blender/create_conformance_rig.py:20` (`create`);
-`src/trickroom/assets/gltf.py:466` (`_primitives`);
+`src/trickroom/assets/gltf.py:468` (`_primitives`);
 `src/trickroom/assets/animation.py:63` (`deform`);
 `tools/verify_blender_models.py:26` (`verify`).
 
@@ -1769,7 +1867,7 @@ thresholds to compensate for an authoring mistake.
 
 Implementation: `tools/blender/create_conformance_rig.py:20` (`create`);
 `tools/blender/preflight.py:17` (`validate`);
-`src/trickroom/assets/gltf.py:466` (`_primitives`);
+`src/trickroom/assets/gltf.py:468` (`_primitives`);
 `src/trickroom/assets/retarget.py:111` (`expression_weights`);
 `src/trickroom/assets/animation.py:63` (`deform`).
 
@@ -1822,8 +1920,8 @@ or Blender version. It is small, reproducible evidence that the color/UV path wo
 it is easier to diagnose than a complex full character.
 
 Implementation: `tools/blender/create_conformance_rig.py:20` (`create`);
-`src/trickroom/assets/gltf.py:329` (`_textures`);
-`src/trickroom/assets/gltf.py:380` (`_materials`);
+`src/trickroom/assets/gltf.py:331` (`_textures`);
+`src/trickroom/assets/gltf.py:382` (`_materials`);
 `src/trickroom/assets/presentation.py:85` (`_batches`);
 `src/trickroom/raster.py:219` (`DepthRenderer.draw_textured`).
 
@@ -1916,8 +2014,8 @@ and revert is far more useful than a beautiful export whose provenance is uncert
 
 Implementation: `tools/blender/preflight.py:17` (`validate`);
 `tools/blender/export_character.py:19` (`export`);
-`src/trickroom/cli.py:264` (`main`);
+`src/trickroom/cli.py:308` (`main`);
 `src/trickroom/video_export.py:312` (`export_video`);
 `src/trickroom/video_export.py:134` (`RecordingReader`);
-`src/trickroom/studio.py:662` (`Studio.change_model_mode`);
+`src/trickroom/studio.py:1538` (`Studio.change_model_mode`);
 `tools/verify_blender_models.py:26` (`verify`).

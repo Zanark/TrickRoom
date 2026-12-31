@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-08",
+  "scope": "Final five-workspace Studio, static control discovery, persistent status and existing installed Unity player",
+  "passed": true,
+  "evidence_class": "Focused automated behavior, native Tk and D3D11 synthetic integration; not human usability or physical-camera qualification",
+  "python": {
+    "focused_cases_passed": 134,
+    "elapsed_seconds": 12.44,
+    "ruff_check_and_format_passed": true,
+    "test_modules": [
+      "test_studio_workspaces",
+      "test_collapsible_sections",
+      "test_unity_bridge",
+      "test_camera",
+      "test_graphics_worker",
+      "test_studio_responsiveness",
+      "test_replay_transport",
+      "test_video_test_controls"
+    ]
+  },
+  "qualified_source_sha256": {
+    "src\\trickroom\\studio.py": "6c227d529901acec6a56ad4acc82a5c7182594317792ffb0eb7ef640ca0c22d4",
+    "tests\\test_studio_workspaces.py": "421ab36ae937602057aaf0518d7f4285a4b9e5dfd880fc0823b4317e0821f113",
+    "tools\\check_studio.py": "b26656759256f45f94b263fcd01ea6fadfa2bf4b1564ba2d16d13724e5711afc",
+    "tools\\check_studio_unity.py": "3b444f8a7105099ee27762e0b479ed20fdfbef09f2354bd25e8977bb7f6e60e5"
+  },
+  "native_ui": {
+    "source_receipt": ".local\\studio-workspaces-20261108\\native-v3\\studio-report.json",
+    "source_receipt_sha256": "627ae25fdf612baec8e821467205f6c6bf58f099c75a7f980788d3fbcea16615",
+    "check_groups_passed": 28,
+    "tk_callback_errors": 0,
+    "workspaces": ["Start", "Avatar", "Motion", "Outputs", "Debug"],
+    "existing_sections_retained": 9,
+    "static_catalogue_entries_including_anchors": 67,
+    "minimum_window": [1020, 720],
+    "raw_off_and_on_actually_mapped_inside_window": true,
+    "actual_ctrl_workspace_shortcuts_checked": true,
+    "collapsed_section_tab_traversal_checked": true,
+    "active_replay_runtime_preserved_during_navigation_and_search": true,
+    "private_values_excluded_from_discovery": true,
+    "discovery_invokes_no_control": true,
+    "hidden_ip_source_discovery_preserves_local_choice": true,
+    "debug_windows_survive_folding": true,
+    "captures": [
+      "studio-demo.png",
+      "studio-collapsed.png",
+      "studio-minimum.png",
+      "studio-motion.png",
+      "studio-outputs.png",
+      "studio-raw-indicator.png"
+    ],
+    "input_scope": "Scripted demo and generated blank recorded-input lifecycle; no physical camera"
+  },
+  "gui_player": {
+    "source_receipt": ".local\\studio-workspaces-20261108\\gui-player-v3\\gui-player.json",
+    "source_receipt_sha256": "fa7671c385a4a6cd55c308827d6376fa4043f2c0087902bec35f71a432a23829",
+    "installed_player": ".local\\unity-native\\player\\TrickRoomStudio.exe",
+    "ui_pump_steps": 567,
+    "startup_seconds": 1.166,
+    "requests_served": 94,
+    "snapshots": 95,
+    "unity_version": "6000.3.28f1",
+    "graphics": "Direct3D11",
+    "changed_avatar_pixels": 1513,
+    "visible_renderers": 42,
+    "mesh_vertices": 11319,
+    "scene_pixels": 8851,
+    "unity_errors": 0,
+    "tk_callback_errors": 0,
+    "camera_independent": true,
+    "loss_cleared": true,
+    "native_rendering_qualified": true,
+    "owned_shutdown_qualified": true,
+    "authored_image_free_runtime_debug_fixture": true,
+    "editor_build_repeated_for_tk_only_increment": false
+  },
+  "attempts_and_corrections": [
+    "native-v1 failed cross-section keyboard traversal because FocusIn bindings made non-interactive TFrames tab stops. Interactive-only focus binding and visual sibling stacking corrected it.",
+    "native-v2 passed keyboard and player checks, but visual review and a native geometry probe exposed an unmapped raw-status footer. The final native-v3 reserves footer space and checks actual raw-OFF/ON mapping/bounds.",
+    "gui-player-v1 launcher failed because its output directory was precreated. No GUI/player was launched. Fresh directories and external launch logs are used for successful v2/v3.",
+    "All failed/intermediate logs remain in ignored .local evidence; only final-v3 counts certify the corrected layout."
+  ],
+  "privacy_and_limits": {
+    "owner_camera_opened": false,
+    "raw_pixels_saved": false,
+    "pose_samples_saved": false,
+    "personal_model_or_recording_used": false,
+    "whole_desktop_captured": false,
+    "sensor_latency_measured": false,
+    "human_usability_qualified": false,
+    "screen_reader_or_multi_dpi_qualified": false,
+    "owner_art_or_physical_accuracy_approved": false,
+    "python_ghost_defects_fixed": false,
+    "sdk_network_silence_verified": false,
+    "blender_export_contract_changed": false,
+    "user_owned_processes_interrupted": false,
+    "sibling_stores_or_environments_modified": false,
+    "github_mirroring_completed": false,
+    "committed_or_pushed": false
+  }
+}

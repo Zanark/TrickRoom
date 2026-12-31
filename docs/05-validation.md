@@ -1,5 +1,16 @@
 # 05 - Validation and troubleshooting
 
+## Godot performance takes
+
+The [two-recorder check](evidence/godot-takes-validation.json) distinguishes a synthetic
+sender exercising the Live protocol branch from real model inference on a temporary
+replay of a public still. A separate Godot process with no sender filmed one saved
+8.009-second scripted take twice. Both files decoded to 241 frames. The encoders received
+217 and 214 fresh renders respectively: the 30 fps file clock is **not** a promise of
+30 unique pictures or poses per second. The missing-pose case, rig mismatch, file rollover,
+interrupted output and paired shutdown have separate checks. No physical input was used.
+See [operation and repeatable checks](21-godot-stage.md#repeatable-engineering-check).
+
 ## CLI reference-video export
 
 The new explicit `--render-video` mode processes a selected recording frame by frame, through

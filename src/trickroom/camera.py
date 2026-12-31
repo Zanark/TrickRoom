@@ -31,7 +31,10 @@ class Source:
     def parse(cls, text: str, username: str = "", password: str = "") -> Source:
         text = text.strip()
         if not text:
-            raise ValueError("Enter the IP Webcam video URL or choose Demo. No camera was opened.")
+            raise ValueError(
+                "Enter an IP Webcam URL, choose a local camera device number, or run Demo. "
+                "No camera was opened."
+            )
         if any(ord(character) < 32 or ord(character) == 127 for character in text):
             raise ValueError("Camera sources cannot contain control characters.")
         if re.fullmatch(r"\d{1,3}", text):
@@ -156,11 +159,13 @@ class Camera:
         *,
         start_position: float = 0.0,
         paused: bool = False,
+        reconnect: bool = True,
     ) -> None:
         if rotation not in ("none", "left", "right", "180"):
             raise ValueError("Invalid camera rotation.")
         self.source = source
         self.rotation = rotation
+        self.reconnect = reconnect
         self._stop = threading.Event()
         self._changed = threading.Condition()
         self._frame: CapturedFrame | None = None
@@ -315,12 +320,21 @@ class Camera:
                     cv2.error,
                     ReplayError,
                 ) as error:
-                    self._set_status(
-                        "ERROR",
-                        str(error) if isinstance(error, ReplayError) else camera_error(error),
-                    )
-                    if self.source.kind == "file":
+                    if isinstance(error, ReplayError):
+                        message = str(error)
+                    elif self.source.kind == "device":
+                        message = (
+                            "Local camera unavailable. Check the device number, Windows camera "
+                            "permissions, privacy shutter and other apps using the camera."
+                        )
+                    else:
+                        message = camera_error(error)
+                    self._set_status("ERROR", message)
+                    if self.source.kind == "file" or not self.reconnect:
                         return
+                if not self.reconnect:
+                    self._set_status("ERROR", "Capture ended. Start a new explicit session.")
+                    return
                 if not self._stop.is_set():
                     self._reconnects += 1
                     self._last_capture = 0.0

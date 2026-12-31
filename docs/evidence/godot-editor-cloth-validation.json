@@ -1,0 +1,38 @@
+{
+  "date": "2026-12-31",
+  "scope": "Workstream 35. Windows, Godot 4.5.1 Standard f62fdbde1, OpenGL Compatibility, AMD Radeon 780M. Local uncommitted worktree after the earlier godot-stage-validation.json cut.",
+  "editor": {
+    "method": "Disposable copied project, separate launcher profile and unswitched desktop. Temporary EditorInterface automation selected and edited Wide, saved on a normal editor frame, then ran the main scene through the paired Studio server. The actual game read the saved transform and lens. Stopping Studio separately left the editor alive.",
+    "observed": "13 rendered meshes in the supplied character rest preview, 1 in the checkerboard fixture. Unowned preview, no GLB, preview child or supplied file name in the saved scene. Direct editor open without a binding also showed the bundled rest figure.",
+    "saved_camera_x": 0.55,
+    "saved_fov_degrees": 41,
+    "supplied_editor_play_requests_served": 41,
+    "fixture_editor_play_requests_served": 42,
+    "earlier_failures": "The first preview consisted of 13 ImporterMeshInstance3D nodes and zero renderable meshes. The editor now converts these locally. Automated saving in a timer produced a list erase error, and deferred saving produced progress dialog errors. Moving the test save to a normal process frame passed on both models with no engine error in either final log.",
+    "limits": "Editor API test, not physical mouse or shortcut automation. Test camera edits were made only to the copy, not the owner's composition."
+  },
+  "motion": {
+    "method": "Two damped points on a temporary garment skin. C/J key events over the real native TRP1 stage; separate deterministic 60 Hz synthetic step, one warmup cycle, one matched comparison cycle. Re-rendered each pose with the same camera, changing only the garment skin.",
+    "supplied_mesh_vertices": 48373,
+    "scripted_cycle_seconds": 1.6,
+    "frame_pairs": 32,
+    "strength": 1.0,
+    "peak_simulated_offset_mm": 10.494,
+    "offset_after_1_5s_hold_mm_below": 0.001,
+    "rgb_change_gt_8_counts_min_median_max": [316, 3551, 7348],
+    "native_checks": "Original skin restored on toggle and on missing legs; zero center offsets at hip and ankle within tolerance. Unknown garments ignored. Camera, face, partial, stale and disconnect regression passed. 44 focused Python cases and Ruff passed.",
+    "limits": "Controlled motion and sampled private comparisons, not general collision, cloth fold synthesis, physical tracking, sustained FPS or user approval. Original GLB unchanged. No private images in this receipt."
+  },
+  "sha256": {
+    "Open-Godot-Editor.cmd": "38bfcea9e43300a8b3e4c638ffb8a9638bce2f24d1c41c9e30b3ec1985300c1e",
+    "tools/start_godot.py": "6a7ddf64983b5c1c6b66d6b8c26f661cc99468708f3682f58162fd795f40f50e",
+    "godot/actor.gd": "b50240d08d2740105454ca8e33d9d9717d95dd0ca760bfd6af30758718870124",
+    "godot/stage.tscn": "c5e1c0b70473c899e4f18ed5958f9a240dc66bea880cd4cc075fe32a4bfcbd85",
+    "godot/stage.gd": "8b68e0bb0d69f1e10cbaf23c4969817037ff3eb12176ede83d27513847ba3790",
+    "godot/cameras.gd": "b6530cfc1618f79b9c2e8f666e6592ab59478a66d98c52aa396dbb191f0730a9",
+    "godot/joggers.gd": "6f569a714ea9381a9d846be5ae340c74408980cfa312b82706d51c293d7d3121",
+    "godot/tests/check_stage.gd": "2d1bc7fafef9190dd827aa4b6836c855e75bdd3830ca09e7c3ca1729fd75a167",
+    "tests/test_godot_stage.py": "e2433f4862686e956626253ca45e556dbb137f5a455dfe005e08adf8f4e3ef3d",
+    "docs/images/godot-editor.png": "b68623008479d1fd19d59b4a480924048a054a041d6174a6b0513a57f01ab3db"
+  }
+}

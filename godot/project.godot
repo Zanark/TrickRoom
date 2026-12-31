@@ -1,0 +1,22 @@
+; TrickRoom motion-capture stage. Open this project with Godot 4.5 Standard.
+config_version=5
+
+[application]
+config/name="TrickRoom Stage"
+run/main_scene="res://stage.tscn"
+config/features=PackedStringArray("4.5", "GL Compatibility")
+
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="keep"
+
+[debug]
+file_logging/enable_file_logging=false
+file_logging/enable_file_logging.pc=false
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.035, 0.067, 0.09, 1)

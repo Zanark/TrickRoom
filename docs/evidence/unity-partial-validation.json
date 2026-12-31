@@ -1,0 +1,99 @@
+{
+  "evidence_class": "authored synthetic partial observations through actual Tk GUI and native Unity; not owner camera evidence",
+  "passed": true,
+  "date": "2026-11-08",
+  "scope": "independent segmented head, shoulder and arm eligibility without hips; conservative generic rigs unchanged",
+  "python": {
+    "focused_cases": 66,
+    "seconds": 5.11,
+    "suites": ["bridge", "rig motion", "head handover"],
+    "ruff_check": true,
+    "ruff_format_check": true,
+    "static_rig_and_wire_fixture_unchanged": true
+  },
+  "editor": {
+    "unityVersion": "6000.3.28f1",
+    "buildResult": "Succeeded",
+    "nativeAssertions": 440,
+    "cameraIndependent": true,
+    "lossCleared": true,
+    "restRejected": true,
+    "standaloneBuilt": true,
+    "authoredSceneReloaded": true,
+    "persistentMaterials": true,
+    "buildIdempotent": true,
+    "partialRegionsQualified": true,
+    "headOnlyQualified": true,
+    "shoulderOnlyQualified": true
+  },
+  "gui": {
+    "requests_served_before_partial_phases": 100,
+    "callback_errors": [],
+    "ui_pump_steps": 1113,
+    "player_startup_seconds": 1.833,
+    "image_free_runtime_debug": true,
+    "stale_disconnect_and_owned_shutdown": true
+  },
+  "player": {
+    "graphics": "Direct3D11",
+    "snapshots": 230,
+    "changedAvatarPixels": 1527,
+    "visibleRenderers": 42,
+    "meshVertices": 11319,
+    "scenePixels": 8865,
+    "errors": 0,
+    "cameraIndependent": true,
+    "lossCleared": true,
+    "nativeRenderingQualified": true,
+    "upperBodyVisible": true,
+    "shouldersVisible": true,
+    "headOnlyVisible": true,
+    "faceLossArmVisible": true,
+    "partialHeadMoved": true,
+    "partialExpressionsApplied": true,
+    "upperBodyPixels": 556,
+    "shoulderPixels": 209,
+    "headOnlyPixels": 138,
+    "faceLossArmPixels": 397
+  },
+  "delivery": {
+    "qualified_package_files": 48,
+    "complete_player_files": 227,
+    "all_files_match_staging": true,
+    "source_scene_replaced": false,
+    "previous_player": "C:\\devdesk\\homedesk\\TrickRoom\\.local\\unity-native\\player-before-partial-20261108",
+    "staging": "C:\\devdesk\\homedesk\\TrickRoom\\.local\\unity-partial-20261108",
+    "editor_report": "editor-final.json",
+    "gui_report": "gui-final\\gui-player.json",
+    "editor_report_sha256": "7edbd18fa92db4e25f84e7e1c5d6c7940954653a056d2f19603f7d6f7f4d707c",
+    "gui_report_sha256": "de37b3874acee478ea8eed456febec59ebd1e7d110362f5859b92ac59a2b0610"
+  },
+  "source_sha256": {
+    "src\\trickroom\\bridge\\rig.py": "9e68696101fd76aca118a908be0e6754d9b8b1897bba035b305c377d5e8768be",
+    "tests\\test_unity_bridge.py": "342d631136c57e353d7a6c1ff666d556177112a06f33d70b7d49b2c3b4d9ebfc",
+    "tools\\check_studio_unity.py": "669f4653612bfcd0810acc58423d8e6923ff57d8cd38961c02a97c705b24c8ac",
+    "unity\\Packages\\com.trickroom.posebridge\\Runtime\\AvatarDriver.cs": "7928b5989d619f90ac43da67d6c61c1453ec0ffc5a4392474f6f10f6b68a3b72",
+    "unity\\Packages\\com.trickroom.posebridge\\Runtime\\SampleStudio.cs": "1d66869bda48a4e90042950117d4bbd59852d4bf087482f7e857a5e62ca18376",
+    "unity\\Packages\\com.trickroom.posebridge\\Runtime\\BridgeDiagnostics.cs": "bbe0b45b8f62a96b0bbe0ae991fb8a34281904111e1c9036ecc4c86911986e1a",
+    "unity\\Packages\\com.trickroom.posebridge\\Runtime\\SampleQualification.cs": "a3894b088758ce474679f5ce5192d91d3629d20da9de9e0c30395795bfe5e24a",
+    "unity\\Packages\\com.trickroom.posebridge\\Editor\\ValidateStudio.cs": "ee7966fad61bc03ed516c572e163135e15281ad2ebc81cf2bf9667d9aa48f600"
+  },
+  "synthetic_contact_sheet": {
+    "path": "docs\\images\\unity-partial-synthetic.png",
+    "sha256": "72f80e94f4425964c057d60de942704fc46f9281d26b4911e6a20adb196e45fb",
+    "inspection_scope": "one four-state contact sheet; native RenderTexture images only"
+  },
+  "limits": {
+    "owner_camera_opened": false,
+    "sdk_initialized": false,
+    "raw_pixels_saved": false,
+    "pose_samples_saved": false,
+    "personal_images_published": false,
+    "sensor_latency_measured": false,
+    "owner_acceptance_observed": false,
+    "calibrated_body_position": false,
+    "blender_export_changed": false,
+    "trp1_bytes_changed": false,
+    "continuous_skin_partial_masking": false
+  }
+}

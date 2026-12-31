@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-08",
+  "scope": "Explicit Studio laptop/USB and IP Webcam source selection",
+  "python": {
+    "focused_regressions_passed": 115,
+    "selected_files": [
+      "tests\\test_camera.py",
+      "tests\\test_video_test_controls.py",
+      "tests\\test_models_cli_runtime.py",
+      "tests\\test_runtime_process.py",
+      "tests\\test_playback_timeline.py",
+      "tests\\test_collapsible_sections.py",
+      "tests\\test_unity_bridge.py"
+    ],
+    "final_camera_fixture_rerun_passed": 25,
+    "rerun_is_subset_not_additional_cases": true,
+    "ruff_check_passed": true,
+    "ruff_format_check_passed": true
+  },
+  "native_studio": {
+    "source_control_groups_passed": 15,
+    "actual_tk_and_graphics_worker": true,
+    "capture_and_inference_mocked": true,
+    "callback_errors": 0,
+    "owned_workers_exited": true,
+    "own_window_screenshot_inspected": true,
+    "screenshot": "..\\images\\studio-local-camera.png",
+    "checked": [
+      "Numeric startup source selects local input without opening it in demo mode",
+      "Synthetic native preview; raw debug default off",
+      "IP/local fields enable only for the selected source",
+      "Choice changes preserve masked session IP/auth configuration",
+      "Invalid indices do not start input or fall back",
+      "Device0 routes as an integer without network authentication",
+      "Active capture locks source changes",
+      "Disconnect restores selection after owned shutdown",
+      "Switching back to IP reuses session authentication",
+      "No raw debug window or camera probing",
+      "Graphics and mock-runtime cleanup"
+    ]
+  },
+  "limitations": {
+    "real_camera_opened": false,
+    "inference_executed": false,
+    "physical_device_ordering_verified": false,
+    "tracking_accuracy_or_live_performance_qualified": false,
+    "user_approval_claimed": false,
+    "studio_to_unity_gui_integration_added": false,
+    "new_capture_backend_added": false,
+    "repository_inference_environment_restored": false
+  }
+}

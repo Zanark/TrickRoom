@@ -62,6 +62,7 @@ def inline(text):
     text = html.escape(text)
     text = re.sub(r"`([^`]+)`", r'<font name="Mono" size="8.7">\1</font>', text)
     text = re.sub(r"\*\*([^*]+)\*\*", r"<b>\1</b>", text)
+    text = re.sub(r"\[([^\]]+)\]\(#([\w-]+)\)", r'<a href="#\2" color="#325a83">\1</a>', text)
     text = re.sub(r"\[([^\]]+)\]\((https?://[^)]+)\)", r'<a href="\2" color="#325a83">\1</a>', text)
     text = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", text)
     return text
@@ -190,7 +191,7 @@ def build():
         Spacer(1, 18),
         Image(str(ROOT / "docs" / "images" / "room" / "lab-character.png"), width=340, height=255),
         Spacer(1, 12),
-        Paragraph("Local engineering edition / 2026-10-12", caption),
+        Paragraph("Local engineering edition / 2027-01-01", caption),
         PageBreak(),
         Paragraph("How to use this handbook", chapter),
         Paragraph(
@@ -255,7 +256,11 @@ def build():
             i += 1
             continue
         if line.startswith("### "):
-            story.append(Paragraph(inline(line[4:]), section))
+            title = line[4:]
+            anchor = (
+                f'<a name="{title.lower()}"/>' if re.fullmatch(r"[A-Z]\d+-[QA]\d+", title) else ""
+            )
+            story.append(Paragraph(anchor + inline(title), section))
             i += 1
             continue
         if line.startswith("```"):

@@ -1,0 +1,5 @@
+{
+  "name": "TrickRoom.PoseBridge.Core",
+  "rootNamespace": "TrickRoom.Bridge",
+  "noEngineReferences": true
+}

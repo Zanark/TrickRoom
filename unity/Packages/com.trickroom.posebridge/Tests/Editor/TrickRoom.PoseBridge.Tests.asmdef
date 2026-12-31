@@ -1,0 +1,7 @@
+{
+  "name": "TrickRoom.PoseBridge.Tests",
+  "references": ["TrickRoom.PoseBridge", "TrickRoom.PoseBridge.Core"],
+  "includePlatforms": ["Editor"],
+  "optionalUnityReferences": ["TestAssemblies"],
+  "defineConstraints": ["UNITY_INCLUDE_TESTS"]
+}

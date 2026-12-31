@@ -1,0 +1,151 @@
+{
+  "date": "2026-11-08",
+  "qualification": "Original synthetic technical mannequin only; not camera or imported-user-avatar approval",
+  "source_state": "Uncommitted working tree based on aa1f1547e491acf4786bb51ee6863905b3313ac8",
+  "python": {
+    "focused_regression_tests_passed": 163,
+    "final_bridge_tests_passed": 12,
+    "ruff_check": "passed",
+    "ruff_format_check": "passed",
+    "generated_fixture_check": "passed",
+    "documentation_links_and_todo_catalogue_check": "passed",
+    "mediapipe_installed": false,
+    "camera_accessed": false
+  },
+  "portable_csharp": {
+    "target": "net8.0",
+    "assertions_passed": 549,
+    "real_core_sources_and_sockets": true,
+    "unity_stubs_used": false,
+    "claims_unity_visual_qualification": false
+  },
+  "synthetic_cli_to_csharp": {
+    "accepted_snapshots": 147,
+    "rejected_snapshots": 0,
+    "payload_bytes": 509,
+    "request_round_trip_ms_p50": 32.0517,
+    "request_round_trip_ms_p95": 39.4759,
+    "conservative_local_decode_age_ms_p95": 54.6982,
+    "producer_pose_ms_p50": 6.30325,
+    "producer_pose_ms_p95": 7.12735,
+    "sensor_latency_measured": false
+  },
+  "native_editor": {
+    "unity_version": "6000.3.28f1",
+    "revision": "8f082d2fe476",
+    "licensed_batchmode_exit": 0,
+    "native_assertions_passed": 158,
+    "windows_mono_standalone_build": "Succeeded",
+    "optional_unity_test_framework_suite": "Not run; dependency-free native harness used instead"
+  },
+  "native_player": {
+    "mode": "native-unity-synthetic-player",
+    "unityVersion": "6000.3.28f1",
+    "graphics": "Direct3D11",
+    "snapshots": 427,
+    "cameraSteps": 1,
+    "changedAvatarPixels": 1521,
+    "errors": 0,
+    "visibleRenderers": 42,
+    "meshVertices": 11319,
+    "scenePixels": 8859,
+    "cameraIndependent": true,
+    "lossCleared": true,
+    "nativeRenderingQualified": true,
+    "sensorLatencyMeasured": false,
+    "rawPixelsSaved": false,
+    "poseSamplesSaved": false,
+    "elapsedSeconds": 19.05113410949707,
+    "producer_pose_ms_p50": 9.991099999751896,
+    "producer_pose_ms_p95": 14.729950000037206,
+    "producer_elapsed_seconds": 20.025549100000717
+  },
+  "native_network_probe": {
+    "player_profiler_listeners": ["127.0.0.1:55000"],
+    "udp_endpoints": 0,
+    "multicast_discovery_disabled": true,
+    "pose_listener_and_destination": "127.0.0.1 only",
+    "whole_machine_network_silence_claimed": false
+  },
+  "morning_launcher": {
+    "normal_graphical_player_and_synthetic_cli": "passed",
+    "packets": 214,
+    "seconds": 12.014328399998703,
+    "producer_pose_ms_p50": 7.898250000835105,
+    "producer_pose_ms_p95": 10.279915000592155,
+    "no_retained_player": true,
+    "pythonpath_restored": true,
+    "share_copy_byte_identical": true
+  },
+  "synthetic_preview": "Explicit opt-in original Unity camera render; not desktop/camera capture",
+  "receiver_shutdown_correction": {
+    "date": "2026-11-08",
+    "baseline": {
+      "runtime": "Unity 6000.3.28f1 shipped Mono",
+      "original_core_sources": true,
+      "exit_code": 1,
+      "exception": "System.NullReferenceException",
+      "stack_boundary": "System.Net.Sockets.TcpClient.EndConnect -> TrickRoom.Bridge.PoseClient.Run",
+      "cause": "Dispose closed the worker's TcpClient concurrently with connection completion"
+    },
+    "fix": {
+      "worker_owns_socket_creation_io_and_disposal": true,
+      "dispose_only_cancels_and_joins": true,
+      "broad_exception_catch_added": false,
+      "connect_deadline_ms": 150,
+      "write_timeout_ms": 100,
+      "complete_response_deadline_ms": 200,
+      "join_deadline_ms": 1000,
+      "pose_client_sha256": "931f00c1b7ced42460485b83ff3d9c1a5cce4a61b5631a428b9b8530e1a6fa87"
+    },
+    "regressions": {
+      "connect_dispose_iterations_per_runtime": 1000,
+      "shutdown_during_absent_response": "passed",
+      "shutdown_during_partial_response_prefix": "passed",
+      "unity_mono_lifecycle_assertions_passed": 9,
+      "complete_portable_net8_assertions_passed": 558,
+      "ruff_check_and_format": "passed"
+    },
+    "native_build": {
+      "unity_version": "6000.3.28f1",
+      "build_result": "Succeeded",
+      "native_assertions_passed": 158,
+      "report": "C:\\devdesk\\homedesk\\TrickRoom\\.local\\unity-disposal-fix-20261108\\editor.json"
+    },
+    "new_native_player": {
+      "graphics": "Direct3D11",
+      "snapshots": 217,
+      "changed_avatar_pixels": 1527,
+      "visible_renderers": 42,
+      "errors": 0,
+      "camera_independent": true,
+      "loss_cleared": true,
+      "native_rendering_qualified": true,
+      "report": "C:\\devdesk\\homedesk\\TrickRoom\\.local\\unity-disposal-fix-20261108\\player-check\\player.json",
+      "installed_player": "C:\\devdesk\\homedesk\\TrickRoom\\.local\\unity-native\\player\\TrickRoomStudio.exe",
+      "preserved_earlier_build": "C:\\devdesk\\homedesk\\TrickRoom\\.local\\unity-native\\player-before-disposal-fix-20261108",
+      "installed_core_dll_sha256": "aff5019e2c8a469eacdb026a0a0bf9240dd4a907fa3949ecac606491c29bbf7c",
+      "installed_runtime_dll_sha256": "ef031026382b5663f392d5868420cdb4ec8557055d36cf404fcfa4c6e78be57e"
+    },
+    "limits": {
+      "camera_accessed": false,
+      "raw_pixels_or_pose_samples_saved": false,
+      "owner_play_mode_acceptance_claimed": false,
+      "sensor_latency_measured": false,
+      "optional_unity_test_framework_suite": "Not run"
+    }
+  },
+  "github_sync": {
+    "issue_created": false,
+    "issue_blocker": "Unauthorized: As an Enterprise Managed User, you cannot access this content (createIssue)",
+    "project_blocker": "Authenticated token lacks read:project",
+    "authentication_changed": false
+  },
+  "remaining": [
+    "Owner visual/manual camera-controls acceptance",
+    "Explicit real-camera/reference source and latency qualification",
+    "Actually imported user-avatar hierarchy, materials and expression binding",
+    "Room-root calibration, floor/contact measurement and physical root translation",
+    "GitHub issue/Project synchronization requires owner-authorized access"
+  ]
+}

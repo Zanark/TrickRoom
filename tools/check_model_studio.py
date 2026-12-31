@@ -59,6 +59,7 @@ def check():
         studio.sections["01 / INPUT"].set_expanded(False)
         studio.sections["02 / BLENDER MODEL"].set_expanded(True)
         studio.sections["03 / RIG MOTION"].set_expanded(True)
+        studio.show_workspace("Avatar")
         root.attributes("-topmost", True)
         pump(0.15)
         screenshot_captured = capture_own_window(root, destination / "imported-model-studio.png")

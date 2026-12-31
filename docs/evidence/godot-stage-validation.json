@@ -1,0 +1,60 @@
+{
+  "date": "2026-12-31",
+  "scope": "Local worktree on aa1f1547, not a committed release. Godot 4.5.1 Standard, OpenGL 3.3 Compatibility, AMD Radeon 780M, Windows, Python 3.12.10.",
+  "inputs": "Synthetic pose fixtures; then an explicitly generated temporary replay of the checksum-pinned public still in tools/verify_stream.py. No physical camera.",
+  "python": {
+    "cases_passed": 105,
+    "modules": ["test_godot_stage", "test_unity_bridge", "test_gltf_import", "test_studio_workspaces", "test_video_test_controls"],
+    "ruff_check_and_format": true,
+    "unity_manifest_and_wire_fixture_unchanged": true,
+    "camera_environment_excluded_from_engine": true
+  },
+  "native": {
+    "entry": "tools/check_godot.py with godot/tests/check_stage.gd",
+    "method": "Native Godot game on an unswitched Windows test desktop. Test-only viewport readback after frame_post_draw. Sample every third x and y; not a count of all pixels. Compare wide and face-only to the empty room; expression comparison uses identical portrait pose with weights zeroed.",
+    "verified": [
+      "Different head and left arm rotations from two scripted poses; named expression weights including jaw applied",
+      "Rear camera with subsequent fresh packets preserves head transform",
+      "Injected Godot inputs: wide/portrait cuts, retained pose and lens, orbit, look, flight, height, wheel, auto orbit, release, reset and hidden HUD",
+      "Malformed frames, mismatched rig/nonce, reorder, nonfinite quaternion, invalid face and freshness boundary rejected",
+      "Face-only geometry survives missing hips; no changed lower samples. Lost face zeroes weights; stale clears; reacquisition and disconnect work",
+      "Studio switches from demo to actual public fixture replay, receives body/face and shuts down owned workers",
+      "No godot.log in either fresh profile after setting the desktop override"
+    ],
+    "bundled_fixture": {
+      "accepted_packets": 94, "joints": 23, "driven_roles": 23, "meshes": 1, "shape_bindings": 12,
+      "full_samples": 7572, "expression_samples": 320, "first_partial_samples": 808, "face_samples": 808, "leaked_lower_samples": 0,
+      "report_sha256": "e094827e6c2ca418d7520339fa41925dc1529ff960c579951b21bf3805743f01"
+    },
+    "supplied_local_character": {
+      "accepted_packets": 110, "joints": 22, "driven_roles": 21, "meshes": 13, "shape_bindings": 18,
+      "full_samples": 8454, "expression_samples": 985, "first_partial_samples": 2127, "face_samples": 2127, "leaked_lower_samples": 0,
+      "report_sha256": "72402b96a862b333a67eaaaaeded2e462bcb150e3e34ea2506bf8fc375434ef8"
+    },
+    "normal_launcher": "CMD launched from outside the root. Two responsive owned windows in each run. Closing Stage with supplied GLB and Studio with bundled GLB separately returned exit 0 and the paired PIDs exited.",
+    "limits": "Earlier first partial capture was empty; cause not established. Later runs checked first and sustained frames. Neither perfect first-frame behavior, owner tracking, artistic fit, live FPS, sensor latency nor actual OBS output was qualified."
+  },
+  "sha256": {
+    "Start-Godot.cmd": "b6be2daa240e3511b6addd7df5ad563f31ddf8174373ce7c4a6437c9dfe62d27",
+    "src/trickroom/studio.py": "9ff6eadc52887cadaefe70084beea23e48c6779ddf608771684590acf7eac660",
+    "src/trickroom/assets/gltf.py": "bc76c4b9b926455c20dec894a99240d7487e0925c2f6c80658050fcf3b723033",
+    "src/trickroom/bridge/rig.py": "8295dfccd6ca2e308a2959a925586e72ea6829096dc2b5bf9ec7bdda1d506b32",
+    "src/trickroom/bridge/godot.py": "281c2cc86d27deec84d89c89be3c334c333b7a638021660cd00d42fa5038de36",
+    "src/trickroom/bridge/studio.py": "e40d226de32d458128bd45492300d0256a1371a0197f41567e64af5b632b2ce5",
+    "src/trickroom/bridge/protocol.py": "991968c9554f1092a4bdca7c577cf4143e0232cdcf6f3b774922edb3e03bad34",
+    "src/trickroom/bridge/producer.py": "edfab1e60708bfe7aff71123f32e5a7e33986592a0773e66cb401dabc7a8455c",
+    "tools/start_godot.py": "5fd35a03488c7a34a68605fd2e1e311e25586d9a79fc53c2d1c251d7b0fa5248",
+    "tools/check_godot.py": "bca243fe8548f03a127faf3285929733733907659c818efaae40d0e8b2416e30",
+    "tests/test_godot_stage.py": "bf03aad92ff9413a140b5e43b1424d3569cb1e6c392b37f8f05796a04548b74a",
+    "docs/images/godot-stage.png": "296a8ece44d280e60544ef8f7243260e6ea8f391a5f7ce9bf56b12c80aad50e4",
+    "godot/actor.gd": "4e145c0198c4b20c6a075cbece6603cf858421589435c72fe98dccee5c5c7aed",
+    "godot/cameras.gd": "0a34449f53b8d97276c27a435b6435957e68423b668898fbd1c1c3b1b667beac",
+    "godot/floor.gdshader": "d639d94bcdf2ff4c071e6f0eeef2e5f605f2b90c66e5673d5a8f382bbfe8e59a",
+    "godot/pose_stream.gd": "4ddd598645e3ed32e7e44efd3c19c9e993a1caaa7f7ed7fcb4efd5caf2e63da8",
+    "godot/project.godot": "7acfbbe25507a9f5f2c0c8f8ad6838b2732784e452157987c80e405079b31a5b",
+    "godot/region.gdshader": "3809b7e6b35353cb628edd14c808f9c761a21a302c3e12058e1f0ee2efe18433",
+    "godot/stage.gd": "b9063e4b58977f760573605ee60bd966e2a6cbb4a5b0db3858c5129b2a3769f9",
+    "godot/stage.tscn": "9d3d43ed41bf9ca32aa065f8e25f11790ab6531a9993ce67d2ad1fa86b38a120",
+    "godot/tests/check_stage.gd": "dd2ec8a2357e1c81b35f8afddaf0b0913fece07a2f6b737ef35e0a9a15de22dc"
+  }
+}

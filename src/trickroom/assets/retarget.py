@@ -301,6 +301,18 @@ def retarget(
 
 
 @dataclass
+class PoseEvaluation:
+    """Model-space pose before morphing or CPU skinning; no camera/placement transform."""
+
+    globals: np.ndarray
+    morphs: dict
+    active: set[str]
+    mode: str
+    tracking_states: dict[str, str] | None = None
+    placement: Observation | None = None
+
+
+@dataclass
 class Evaluation:
     primitives: tuple
     globals: np.ndarray
@@ -318,6 +330,8 @@ class AvatarInstance:
         self.started_at = 0.0
         self._key = None
         self._evaluation = None
+        self._pose_key = None
+        self._pose = None
         self.calibrated_scale: float | None = None
         self.scale_frame: tuple[int, int] | None = None
         self._scale_key: tuple[int, float, tuple[int, int]] | None = None
@@ -365,12 +379,14 @@ class AvatarInstance:
             raise AssetError("PREVIEW_MODE", "Select live, bind or an exported animation clip.")
         self.mode, self.started_at = mode, now
         self._key = None
+        self._pose_key = None
         self.motion.reset()
 
     def configure_motion(self, options: MotionOptions) -> None:
         if options != self.motion.options:
             self.motion.configure(options)
             self._key = None
+            self._pose_key = None
 
     @property
     def preview(self):
@@ -381,6 +397,7 @@ class AvatarInstance:
         self._scale_key = None
         self._scale_filter = OneEuro(2.0, 0.1)
         self._key = None
+        self._pose_key = None
         self.motion.reset()
 
     def update_scale(self, state: Observation, measurement: float | None) -> float | None:
@@ -410,8 +427,8 @@ class AvatarInstance:
                 self._scale_filter = OneEuro(2.0, 0.1)
         return self.calibrated_scale
 
-    def evaluate(self, state: Observation | None, now: float) -> Evaluation:
-        key = (
+    def _evaluation_key(self, state: Observation | None, now: float):
+        return (
             id(state),
             state.sequence if state else None,
             state.captured_at if state else None,
@@ -421,8 +438,11 @@ class AvatarInstance:
             or (self.mode == "live" and self.motion.options.enabled)
             else 0,
         )
-        if key == self._key:
-            return self._evaluation
+
+    def evaluate_pose(self, state: Observation | None, now: float) -> PoseEvaluation:
+        key = self._evaluation_key(state, now)
+        if key == self._pose_key:
+            return self._pose
         asset = self.asset
         tracking_states = None
         placement = state
@@ -451,14 +471,24 @@ class AvatarInstance:
             clip = next(c for c in asset.clips if c.name == self.mode)
             trs, morphs = sample_clip(clip, now - self.started_at)
             globals_, active = global_transforms(asset, trs), set(asset.bones)
-        geometry = deform(asset, globals_, morphs)
+        self._pose = PoseEvaluation(globals_, morphs, active, self.mode, tracking_states, placement)
+        self._pose_key = key
+        return self._pose
+
+    def evaluate(self, state: Observation | None, now: float) -> Evaluation:
+        key = self._evaluation_key(state, now)
+        if key == self._key:
+            return self._evaluation
+        pose = self.evaluate_pose(state, now)
+        geometry = deform(self.asset, pose.globals, pose.morphs)
+        active = pose.active
         active_roles = np.array([role in active for role in self._roles])
         visible = tuple(
             active_roles[drivers][p.source.indices].all(axis=1)
             for p, drivers in zip(geometry, self._drivers, strict=True)
         )
         self._evaluation = Evaluation(
-            geometry, globals_, active, visible, self.mode, tracking_states, placement
+            geometry, pose.globals, active, visible, pose.mode, pose.tracking_states, pose.placement
         )
         self._key = key
         return self._evaluation

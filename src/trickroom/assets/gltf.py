@@ -75,7 +75,7 @@ def _invalid_constant(_value):
     raise AssetError("JSON_NUMBER", "Non-finite JSON numbers are not supported.")
 
 
-def read_glb(path: Path):
+def read_glb(path: Path, *, buffer_limit: int = 10_000_000):
     if path.suffix.lower() != ".glb":
         raise AssetError(
             "FORMAT", "Export glTF 2.0 in Binary (.glb) form; .blend/.fbx are not runtime files."
@@ -114,14 +114,14 @@ def read_glb(path: Path):
         raise AssetError(
             "EXTERNAL_RESOURCE", "GLB must embed its buffer; no URLs or external files."
         )
-    size = integer(buffers[0].get("byteLength"), "buffer.byteLength")
+    size = integer(buffers[0].get("byteLength"), "buffer.byteLength", maximum=buffer_limit)
     if not size <= len(chunks[1][1]) <= size + 3:
         raise AssetError("BUFFER_SIZE", "Embedded buffer length does not match its declaration.")
     return document, chunks[1][1][:size], hashlib.sha256(raw).hexdigest()
 
 
 class Accessors:
-    def __init__(self, document, binary):
+    def __init__(self, document, binary, *, buffer_limit: int = 10_000_000):
         self.views = table(document, "bufferViews")
         self.accessors = table(document, "accessors")
         self.binary = binary
@@ -132,8 +132,10 @@ class Accessors:
                 raise AssetError(
                     "BUFFER_VIEW", "Only uncompressed embedded buffer views are supported."
                 )
-            start = integer(view.get("byteOffset", 0), "bufferView.byteOffset")
-            size = integer(view.get("byteLength"), "bufferView.byteLength")
+            start = integer(
+                view.get("byteOffset", 0), "bufferView.byteOffset", maximum=buffer_limit
+            )
+            size = integer(view.get("byteLength"), "bufferView.byteLength", maximum=buffer_limit)
             if start + size > len(binary):
                 raise AssetError("BUFFER_BOUNDS", "A buffer view exceeds the embedded buffer.")
 
@@ -729,7 +731,13 @@ def _clips(document, reader, nodes, primitives):
     return tuple(clips)
 
 
-def _rig(profile, nodes, order, globals_, primitives, skins):
+def read_skeleton(document, profile):
+    """Resolve the bind hierarchy without decoding textures, mesh attributes or clips."""
+    nodes, order, rest = _nodes(document)
+    return nodes, order, rest, _map_bones(profile, nodes, rest)
+
+
+def _map_bones(profile, nodes, globals_):
     names = {}
     for index, node in enumerate(nodes):
         names.setdefault(node.name, []).append(index)
@@ -764,6 +772,11 @@ def _rig(profile, nodes, order, globals_, primitives, skins):
         raise AssetError("RIG_UP", "Export a Y-up upright character (Blender glTF +Y Up enabled).")
     if globals_[bones["upper_arm_left"], 0, 3] <= globals_[bones["upper_arm_right"], 0, 3]:
         raise AssetError("RIG_SIDES", "Face glTF+Z with anatomical left on+X; check mirror/axes.")
+    return bones
+
+
+def _rig(profile, nodes, order, globals_, primitives, skins):
+    bones = _map_bones(profile, nodes, globals_)
     nonzero_shapes = {
         name
         for p in primitives

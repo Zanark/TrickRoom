@@ -153,6 +153,19 @@ def parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Preset face response. Personal calibration is session-local in Studio.",
     )
+    result.add_argument(
+        "--unity-bridge",
+        action="store_true",
+        help="Bounded loopback pose server; requires --demo or explicit --unity-source.",
+    )
+    result.add_argument(
+        "--unity-source", help="Explicit bridge source; ignores source environment."
+    )
+    result.add_argument("--unity-port", type=int, default=39570)
+    result.add_argument(
+        "--unity-rate", type=int, default=30, help="Snapshot rate cap, 1..60/s; not achieved FPS."
+    )
+    result.add_argument("--unity-rig", type=Path, help="Explicit new static rest-binding JSON.")
     return result
 
 
@@ -295,6 +308,12 @@ def headless(args: argparse.Namespace) -> int:
 def main(argv: list[str] | None = None) -> int:
     args = parser().parse_args(argv)
     try:
+        if args.unity_bridge:
+            from trickroom.bridge.producer import run
+
+            return run(args)
+        if args.unity_source or args.unity_rig:
+            raise ValueError("--unity-source/--unity-rig require --unity-bridge.")
         if args.render_video is not None:
             if args.download_models or args.validate_avatar:
                 raise ValueError("Run model download/validation separately from video export.")

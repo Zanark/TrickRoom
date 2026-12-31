@@ -1,0 +1,89 @@
+{
+  "date": "2027-01-01",
+  "scope": "Workstream 36, local working copy based on aa1f1547. Windows, Godot 4.5.1 Standard f62fdbde1, OpenGL Compatibility on AMD Radeon 780M, isolated Python 3.12.10. New launcher profiles and unswitched test desktops. No camera hardware, desktop capture or OBS.",
+  "contract": {
+    "motion": "TRT1, rig fingerprint, applied local rotations, eligibility, remaining lifetime, expression controls, optional two garment offsets and relative times. No shot transform, sensor images, raw landmarks, source path, address, authentication, personalized calibration or audio.",
+    "film": "One 1280x720 MJPG stream per AVI, 30 slots/s. Only the synthetic 3D view. Frames may repeat. The native recorder does not produce the comparison MP4 directly.",
+    "storage": "Per-start folders under the local recording library. Normal runs had no leftover partial files. Separate interrupted-write and invalid-input cases deliberately used isolated directories."
+  },
+  "native": {
+    "driver": "tools/check_godot_takes.py and godot/tests/check_takes.gd. Synthetic observations through StudioBridge with explicit Live, Replay and Demo source kinds, not actual live sensing.",
+    "verified": [
+      "No recording files at startup, Ctrl+V ignored, independent and simultaneous toggles, next-file arm, file end, timeout, return to input, fresh scene with sender off",
+      "A/B cut, right look, forward motion, left orbit and automatic orbit while filming; matching head and expression state when the camera moves over a paused cue",
+      "Arm pose on first sample, disappeared and reacquired actor, gap while scrubbing, pause, loop, recorded garment offsets on the eligible GLB, unchanged original take and character",
+      "Wrong rig, outside library, truncated input, bad time order, invalid first or later quaternion, blocked directory, existing destination and unlisted partial file checks",
+      "One on-screen preview of the same clean 3D texture; compared hidden controls to that texture and decoded wide-shot pixels to a reference with and without HUD",
+      "Read every movie segment, checked RIFF sizes, single video stream, index offsets, padded JPEG chunks, frame count, time base, dimensions and visible change. Forced rollover at 600000 bytes in the final wide pass, not an actual 1.9 GB fill."
+    ],
+    "supplied_character": {
+      "take_ms": 1853,
+      "samples": 26,
+      "ordered_passes": ["simulated live", "simulated file", "video only demo", "take rear", "take wide"],
+      "decoded_frames": [56, 20, 81, 56, 56],
+      "fresh_encodes": [42, 17, 73, 51, 48],
+      "segments": [1, 1, 1, 1, 11],
+      "abrupt_scene_removal": "Current AVI remained .part, not published. Normal viewport restored.",
+      "report_sha256": "6284e333ff508137a7e262bf60916ff27d15ca7b8d3cb8ef26eb52a1b6cb8be1"
+    },
+    "bundled_character": {
+      "cut": "Before the last cue-time precision, tooltip, failure-notice and interrupted-scene test changes. Source of the public-safe comparison and control bars.",
+      "take_ms": 1855,
+      "samples": 27,
+      "decoded_frames": [56, 18, 81, 56, 56],
+      "segments": [1, 1, 1, 1, 10],
+      "report_sha256": "aa13785bfa995942b87e60112e07ef56cc3aa474aaf761ab5b12c945f351efbc"
+    }
+  },
+  "inference": {
+    "method": "tools/check_godot.py --fixture <pinned public fitness still> --record-replay. Actual Motion Studio, owned inference child and supplied rig. Generated 90-frame temporary repeat of one public still at 15 fps. Armed before starting replay, filmed a cut and orbit, ended at EOF and replayed the saved take with face availability. Source file and GLB remained unchanged.",
+    "take_samples": 103,
+    "movie_ms": 6193,
+    "decoded_frames": 186,
+    "fresh_encodes": 172,
+    "report_sha256": "4929ea632ca1420c367f44a37e2ebfd0fe16818e75f554e2156e38f4e056c455",
+    "limits": "Real inference on file input, not a moving-person accuracy or live-camera test. Native SDK warnings were present. No telemetry-policy change."
+  },
+  "cross_process": {
+    "method": "Separate controlled rehearsal with the supplied GLB. First game recorded scripted Demo with J/C. Stopped and joined the sender and exited the first game. A second Godot process opened the take from the library and made two video passes, one locked wide and one with cuts and orbits, with zero accepted stream packets. Original motion file unchanged.",
+    "motion_ms": 8009,
+    "samples": 131,
+    "take_bytes": 55072,
+    "decoded_frames": [241, 241],
+    "fresh_encodes": [217, 214],
+    "report_sha256": "3262dbf7e953b6c4e8d3162b7f28037a335f6d1fa21952c93921318a9ee68605",
+    "review": "Private side-by-side derivative, 1920x640. Reopened and decoded all 241 frames, compared views, inspected a six-position contact sheet. Labels added only to the comparison. Not a timing or appearance sign-off."
+  },
+  "lifecycle": {
+    "method": "Actual Start-Godot.cmd and launch files in an isolated copy, paired Demo, synthetic key events and close messages only to owned windows. Waited for both recording indicators. The earlier probe tested too soon after window creation; the native title can include (DEBUG).",
+    "studio_closed_first": "41 samples, 131 video frames decoded",
+    "game_closed_first": "40 samples, 68 video frames decoded",
+    "result": "Both pairs exited cleanly. No incomplete production recordings. Previously created test files unchanged. Editor exclusion tested separately in Python.",
+    "limits": "Before the final notice/tooltip/timecode changes. Not an actual F8, power loss, full-disk or long-duration stress test."
+  },
+  "engineering": {
+    "cases_passed": 69,
+    "suites": ["test_godot_stage", "test_unity_bridge", "test_video_test_controls"],
+    "ruff": "Check and format --check passed for the five changed runtime/test Python files in this slice.",
+    "corrections": "An unqualified window constant in the SceneTree harness did not parse. A Windows source-switch test intermittently got WinError 10053 instead of EOF; consuming the bounded pending pull before deciding whether to serve it fixed the reproduced failure. An early double-render test encoded only 11 and 10 fresh images for two 55-frame files. Reusing one 3D texture and bounding ordered compression work improved the later sample. No fixed throughput guarantee."
+  },
+  "source_sha256": {
+    "tools/start_godot.py": "3cf1d4591743c500591c53a23ab9f25415c6af69e39b4183131b04dbcad70fea",
+    "src/trickroom/bridge/studio.py": "a8da38dc9269e0076b9ea5d3b7005661da04159d201b29a9262298d4ad169c1b",
+    "tests/test_godot_stage.py": "fc3e46abaa73e83307fd9d7826670a7faea9ca8cf86b376863e3afa1d584b91a",
+    "tools/check_godot.py": "ca3e9ef8cf746d45c65678f97feb159788f021dca6f0ab8c81a4b2a54446cc3c",
+    "tools/check_godot_takes.py": "ba17dda5690cb5f0dd4c22c87c834c2a106f1a8be5c4e5a9f88d63b2305d3672",
+    "godot/project.godot": "241fecbaf272e5f15050b32f0831b8088c8320e49273055f48ce79718f04f506",
+    "godot/stage.gd": "15859b36e62699f728e7d6792d4f2ee8678696a1ff930e2105bd4c6ae20a9141",
+    "godot/stage.tscn": "a781f003a9d053dae926d42412823674784b1de0871ee168b4f606f0ca0395d4",
+    "godot/recording_bar.gd": "d8b0321abe3885e617ad34a0b0d9d45114db453de8ac7c144d996c752dbeb442",
+    "godot/stage_movie.gd": "ab92b7d6b8e5125e62e73a4d8697d7236064d9ea2a8146e67be78c8b5dd6312e",
+    "godot/recording_store.gd": "b919405749048ea10e4dd680570ad1b6a3e30ed26d8f7a1dc196558313197f82",
+    "godot/motion_take.gd": "4d70ccd5881e51b4a88034d3eb817e3da34ba4e1cac007eb1be51997d03fab79",
+    "godot/pose_stream.gd": "125de071c54e65f9f2bd541da1f1e69de92bec2827a6266cb37988e0434af022",
+    "godot/joggers.gd": "a821c50d6b6e8110d286035c6bf1b4bcad75ca75de72ca1bfd57a03406bc5806",
+    "godot/tests/check_takes.gd": "b59d910d11bb9ca1f473e162746cc700db5228a31240c51473af41fddbd3c94d",
+    "godot/tests/check_stage.gd": "8812d841111642f0916b4fdfe69fa89f07adb611d45b963ae1d94c703b0ac750",
+    "docs/images/godot-takes.png": "7c239300df66813ef6796198601775cb15408ab257be4519e7a81330a160c8fd"
+  }
+}

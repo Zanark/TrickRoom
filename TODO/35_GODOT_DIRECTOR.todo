@@ -1,0 +1,39 @@
+# Direct the shot in the Godot editor and compare jogger motion
+
+Status: DONE
+Milestone: M5 Editable camera setup and a reversible garment experiment
+Dependencies: 34_GODOT_STAGE.todo
+
+## Purpose
+Frame the real character before Play, keep the saved shot on Play, and compare a small
+motion-driven cloth response on the joggers without changing the source character.
+
+## Tasks
+- [x] Add an editor launch, untracked rest preview and persistent shot workflow.
+- [x] Add a default-off garment experiment and a repeatable camera-free movement.
+- [x] Exercise the real editor and renderer; supply exact steps and comparison evidence.
+
+## Acceptance criteria
+- [x] A loaded stage shows room and character without capture; saving does not embed the GLB.
+- [x] A moved camera survives save and Play. Studio never forcibly closes an editing session.
+- [x] Jogger response is motion-driven, bounded and optional. Turning it off restores the
+  authored skin. Missing observations, stale input or a source change clear simulated motion.
+- [x] Other meshes and untagged rigs are not treated as clothing. Record actual limitations.
+
+## Completion evidence
+- See docs\21-godot-stage.md and docs\evidence\godot-editor-cloth-validation.json.
+  Actual 4.5.1 Editor preview, camera edit/save and main-scene run passed on the supplied
+  and bundled GLBs. Closing Studio did not close the editor. Direct unpaired editor open
+  showed the fixture. The private synthetic comparison has 32 matched pairs at 20 fps.
+- Peak spring displacement 10.494 mm in the controlled step; tested C and J, pinned centers,
+  restoration and missing legs. 44 focused Python tests and Ruff pass. No physical camera,
+  full fabric simulation, user acceptance or remote publication claimed. Project sync still
+  has no adopted destination here.
+
+## Completion log
+- 2026-12-31 23:34 +05:30 - The supplied character has a separate cargo mesh with hip,
+  thigh and shin influences. Investigate a lightweight pinned response instead of detaching
+  its skinned 48,373 vertices into an unconstrained soft body.
+- 2026-12-31 23:57 +05:30 - Converted the editor-only import nodes, corrected the automated
+  save timing, and compared real renders with and without the garment response. Only the
+  original technical mannequin appears in public-safe screenshots.

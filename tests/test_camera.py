@@ -5,6 +5,7 @@ import urllib.error
 import urllib.request
 from contextlib import contextmanager
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from unittest.mock import Mock
 
 import cv2
 import numpy as np
@@ -214,6 +215,42 @@ def test_capture_error_invalidates_the_old_frame_slot():
     camera._set_status("ERROR", "Test disconnection")
     assert camera.next_frame(0, 0) is None
     assert camera.status.state == "ERROR"
+
+
+def test_local_device_uses_directshow_and_releases_capture_without_network_auth(monkeypatch):
+    camera = Camera(Source.parse("0", "network-user", "network-password"))
+    capture = Mock()
+    capture.isOpened.return_value = True
+    image = np.zeros((48, 64, 3), np.uint8)
+    capture.read.return_value = True, image
+    publish = Mock(side_effect=lambda _image: camera.stop())
+    monkeypatch.setattr(camera, "_publish", publish)
+    open_capture = Mock(return_value=capture)
+    monkeypatch.setattr("trickroom.camera.cv2.VideoCapture", open_capture)
+    monkeypatch.setattr(
+        "trickroom.camera.urllib.request.build_opener",
+        Mock(side_effect=AssertionError("Local camera must not create a network opener.")),
+    )
+    camera._read_native()
+    open_capture.assert_called_once_with(0, cv2.CAP_DSHOW)
+    publish.assert_called_once_with(image)
+    assert camera.source.username == camera.source.password == ""
+    capture.release.assert_called_once()
+
+
+def test_unavailable_local_camera_reports_actionable_safe_error_and_never_falls_back(monkeypatch):
+    camera = Camera(Source.parse("2"), reconnect=False)
+    capture = Mock()
+    capture.isOpened.return_value = False
+    open_capture = Mock(return_value=capture)
+    monkeypatch.setattr("trickroom.camera.cv2.VideoCapture", open_capture)
+    camera._run()
+    assert camera.status.state == "ERROR"
+    assert "Local camera unavailable" in camera.status.message
+    assert "Windows camera permissions" in camera.status.message
+    open_capture.assert_called_once_with(2, cv2.CAP_DSHOW)
+    capture.release.assert_called_once()
+    assert camera.status.frames == 0
 
 
 def test_local_video_is_paced_and_stops_at_eof(tmp_path):
