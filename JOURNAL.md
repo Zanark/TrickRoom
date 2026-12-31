@@ -3,6 +3,25 @@
 Newest entries first. Record decisions, failures, changes and evidence, not just completed features.
 Times use Asia/Kolkata. Raw camera media, source addresses and credentials do not belong here.
 
+## 2027-01-01 03:35 +05:30 - A wave you can follow
+
+The owner asked for GIFs on the project page and a push. The first loop puts the
+scripted wrist, the built-in avatar and a close-up of the face side by side. For the
+second we saved a performance on the included Blender rig. At each timestamp we held
+the pose still, drew the wide shot, moved the other camera and drew again. That makes it
+possible to watch the arm from behind without wondering whether the actor waved twice.
+
+The first encodes spent most of their space repainting the same panels. Keeping a
+fixed palette and marking unchanged pixels transparent brought the combined size from
+6,622,994 to 3,281,967 bytes. All 84 frames of each final loop matched the intended
+palette-mapped images. Reviewed the motion samples and the README at 1024 and 390
+pixels in an offline browser. The [visual record](docs/images/readme-manifest.json)
+uses no personal model, footage or camera input.
+
+Application commit `f9ee55be` brings together the Studio, Unity and Godot work.
+The publication check covered 191 Python cases, 558 portable .NET assertions, matching
+Unity fixtures and Ruff. No new physical-camera or native Unity qualification is implied.
+
 ## 2027-01-01 02:55 +05:30 - The moment between two poses
 
 The handbook gives the reader a timeline with a missing elbow at 80 ms and a new

@@ -34,6 +34,12 @@ It is maintained with the source, not copied from the earlier cardboard-avatar p
 
 ## Visual guide
 
+The [README](../README.md) shows the scripted wave twice: first through Studio's
+pose, avatar and face renderers, then on the bundled Blender rig in Godot. The camera
+comparison samples the same saved pose before drawing each angle. Its paired layout and
+the expression bars are explanatory graphics, not a second live camera or a throughput
+measurement. See the [GIF sources, timing and checksums](images/readme-manifest.json).
+
 ![Six explicitly synthetic states](images/tracking-contact-sheet.png)
 
 The contact sheet demonstrates the renderer with authored values: full body, one wink, mouth/

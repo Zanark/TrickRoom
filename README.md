@@ -1,65 +1,104 @@
 # TrickRoom
 
-**Your movement. A new form.**
+**Full-body VTubing with a PS1 look.** Drive a low-poly character with a webcam, a phone
+or a recorded video. Film live, or save the movement and choose the camera angles later.
 
-A local-first experiment in full-body, PS1-style VTubing, eventually inside a room with
-interactable objects. The tracking prototype now wears the supplied **reference-driven character**:
-dark spiky hair, beige headphones, charcoal hoodie, olive cargo pants and chunky sneakers.
-It now stands in a **dark green wireframe calibration room** with a tiled floor, walls, ceiling and
-subtle foot shadows. It remains a procedural test avatar, not a finished Blender rig.
-The entire stage is synthetic; your camera image is never used as the background.
+![A scripted wave drives a skeleton and the headphone-wearing avatar, with a close-up of blinks, smiles and jaw movement](docs/images/pose-to-avatar.gif)
 
-**Blender import is available:** load a prepared GLB humanoid through the studio's **Blender Model**
-section. The [83-page authoring handbook](docs/TrickRoom-Blender-Authoring-Handbook.pdf) explains
-the exact rig, shape-key, material, animation and export contract. See the
-[model quick start](docs/12-blender-models.md) and [offline HTML guide](docs/book/index.html).
+*One scripted gesture, three views. Follow the raised wrist from the pose to the built-in
+avatar, then watch the wink in the face close-up. No webcam footage is used.*
 
-**Core motion upgrade:** native inference now runs in an owned child process. Imported GLB rigs
-support world-space posing, bounded interpolation and optional labelled loss transitions.
-Session-only facial calibration is available for both avatar paths. See the
-[motion guide](docs/15-core-motion-upgrade.md); the built-in reference character is still procedural.
+[Quick start](#quick-start) · [Film in Godot](#perform-once-film-it-twice) ·
+[Bring a Blender rig](docs/12-blender-models.md) · [Unity](docs/18-unity-bridge.md) ·
+[All guides](docs/README.md)
 
-**Hip/hourglass correction:** imported limb frames now preserve their authored twist through
-body turns. Restart an already-running TrickRoom instance to load this runtime fix; the same
-GLB can be used without re-exporting or widening the model.
+## Quick start
 
-![Synthetic tracking demonstration, not live-camera footage](docs/images/tracking-demo.gif)
-
-## Run it
-
-Windows, Python 3.12 and an OpenGL 3.3-capable graphics driver:
+Start with **Motion Studio** on Windows. You need Python 3.12 and an OpenGL 3.3-capable
+graphics driver. Run these commands in PowerShell from the repository root:
 
 ```powershell
 .\Setup-TrickRoom.ps1
-.\Start-TrickRoom.ps1
+.\Start-TrickRoom.ps1 -Demo
 ```
 
-Setup creates this repository's `.venv`, installs constrained dependencies, and verifies two
-official MediaPipe model downloads. On this development machine setup has already been run.
-Launch opens a clearly labelled demo without opening a camera, unless you explicitly supplied
-`TRICKROOM_CAMERA_URL`. To force the no-camera demo, use `.\Start-TrickRoom.ps1 -Demo`.
+Setup creates `.venv`, installs dependencies and verifies two MediaPipe model downloads.
+**Demo** opens a moving character without opening a camera. No game engine is required.
 
-In the connection panel, paste the **same IP Webcam app's HTTP/HTTPS `/video` URL**, add its
-optional username/password, choose rotation, and click **Connect**. The source field is masked
-and its address is not saved. Explicitly configured auth defaults are encrypted locally; field
-edits are session-only. Use **Mirror output** to match your movements without reversing inference.
-Open the **clean output window** for a separate synthetic view. Esc disconnects.
+To try your own movements, choose a source under **Start**:
 
-Every numbered control section can be expanded or collapsed by clicking its header. **Input**
-starts open; the other sections start folded. **Expand all** and **Collapse all** stay at the
-top of the panel. Folding a section preserves its settings and does not stop tracking.
+| Input | What to do |
+|---|---|
+| Laptop or USB webcam | Select **Laptop / USB camera**, try device `0`, then **Connect**. |
+| Phone | Select **IP Webcam / video file**, enter the app's `/video` URL and any required authentication, then **Connect**. |
+| Existing video | Click **Test from video...** and choose a file. Use the Studio timeline to pause or seek. |
 
-To test without a live camera, click **Test from video...** under **Input** and select a
-recording. Its detected movements drive the current synthetic avatar; **Replay last video**
-starts it again after EOF or Disconnect. This is labelled **VIDEO REPLAY**, not scripted demo.
-Recorded input also shows a **bottom playback timeline**: play/pause, click or drag to seek,
-and elapsed/total time. With the slider focused, use Left/Right for one-second steps and
-Home/End for the boundaries. These controls are Studio-only, never part of clean output.
-Avatar and numeric-debug drawing run outside the UI thread so timeline dragging and controls
-do not wait for a complete redraw. This improves interaction responsiveness, not tracking accuracy
-or a guaranteed rendering frame rate.
+Use **Disconnect** before switching sources. **Mirror output** changes the view, not the
+tracking input. See the [camera and Studio guide](docs/01-camera-and-studio.md) for setup,
+rotation and troubleshooting.
 
-## Render a model-review video without Studio
+## Perform once, film it twice
+
+The physical camera watches you. The **Godot** cameras watch the character. Move behind
+the avatar during a wave and you'll see the back of its head, not a face turning to follow you.
+
+![The bundled checkered rig performs the same wave in a fixed wide view and a close camera orbit](docs/images/one-take-two-cameras.gif)
+
+*Two views of one saved motion take, lined up by timestamp. The left camera stays put.
+The right camera circles the [included Blender test rig](examples/blender/README.md).
+This is a scripted Godot rehearsal, not a live tracking benchmark.*
+
+The paired launchers require a separately prepared **GodotTools** folder containing
+`godot.py` and **Godot 4.5.1 Standard**. Set `GODOT_TOOLS_ROOT` to that folder if it's
+not in the [default location](docs/21-godot-stage.md#scope-and-troubleshooting).
+
+1. After setup, run `.\Start-Godot.cmd` **instead of** launching Studio separately.
+   It opens Studio and TrickRoom Stage together. Drop a compatible GLB onto the launcher
+   to use your own character instead of the test rig.
+2. In **TrickRoom Stage**, press **T** to record motion. Perform a gesture, then press
+   **T** again. You can practice with Demo before connecting a camera.
+3. Press **Home** to cue the take, **1** for the wide shot, then **V** to play and film.
+   The recording stops at the end of the take unless looping is on.
+4. Press **Home** again, select **2** and press **V**. Orbit, fly or cut between cameras
+   during playback. Click **Folder** to compare the two videos.
+
+**Filming live?** Press **V** directly while tracking. Use **T** at the same time if you
+also want to save the performance for another shoot. Each key stops its own recording.
+
+| Stage controls | Action |
+|---|---|
+| **1 / 2** · **R** | Cut between two independent shots · reset the selected shot |
+| Left drag · Right drag · Wheel | Orbit · look around · adjust the lens |
+| **WASD** · **Q / E** · **Space** | Fly · change height · toggle automatic orbit |
+| **O** · **P** · **L** · **B** | Open a take · play/pause · loop · return to input |
+| **Shift+T** | Arm motion capture for the next **Test from video...** in Studio |
+| **H** | Hide the controls and cursor. Built-in videos already exclude them. |
+
+Recordings go to `.local\godot-recordings`. **Takes** are rig-specific `.trtake` files
+with motion and expressions, not camera angles. **Videos** are silent 720p Motion JPEG
+AVIs with a 30 fps time base. Slow frames may repeat. Recording is off by default.
+Replaying a take does **not** turn off the webcam; disconnect it in Studio.
+
+[Recording and playback guide](docs/21-godot-stage.md#record-motion-or-video) ·
+[Frame shots in the editor](docs/21-godot-stage.md#frame-shots-in-the-godot-editor) ·
+[Recording evidence](docs/evidence/godot-takes-validation.json)
+
+## Choose your setup
+
+| I want to... | Start here |
+|---|---|
+| Stream the built-in character | Open Studio's **clean output** for a separate synthetic view. [Studio controls](docs/19-studio-workspaces.md) |
+| Animate my own Blender model | Load a prepared **Profile 1 GLB** under **Avatar / Blender Model**. [Import guide](docs/12-blender-models.md) · [86-page handbook](docs/TrickRoom-Blender-Authoring-Handbook.pdf) · [Offline HTML](docs/book/index.html) |
+| Compose a shot before pressing Play | Drop the GLB onto `Open-Godot-Editor.cmd`. Frame **Wide** or **Portrait**, align with **Ctrl+Alt+M**, save, then press **F5**. [Editor walkthrough](docs/21-godot-stage.md#frame-shots-in-the-godot-editor) |
+| Try Unity instead | Open [TrickRoomStudio](unity/TrickRoomStudio) in Unity 6.3 LTS. In Studio, use **Outputs / Unity output**. The sample drives its own mannequin, not Studio's GLB. [Unity setup](docs/18-unity-bridge.md) |
+| Inspect tracking | Open the skeleton and face views under **Debug**. Use **Ctrl+F** to find a control. [Debug guide](docs/13-debug-views.md) · [Motion and calibration](docs/15-core-motion-upgrade.md) |
+
+![Motion Studio in HarborDaylight and DeepSeaFoam at several window and text sizes](docs/images/studio-modern-contact-sheet.png)
+
+*The [Studio interface](docs/20-modern-studio.md) in both themes, including a compact
+window and larger text. These are actual app windows using the scripted demo.*
+
+### Render a reference video without Studio
 
 ```powershell
 .\.venv\Scripts\python.exe -m trickroom `
@@ -67,38 +106,22 @@ or a guaranteed rendering frame rate.
   --render-video '.local\review-v01.mp4' --snapshot '.local\review-v01-last.png'
 ```
 
-This explicitly exports every reference frame to a synthetic MP4 plus an aggregate JSON report.
-Add `--start-seconds 16 --seconds 3` for a short review. Existing outputs are protected; use new
-names. See the [CLI model-review guide](docs/16-cli-video-rendering.md) for commands usable from
-another chat/base, timing and codec details, and the distinction between a valid render and
-subjective rigging/shape approval.
+This separate [offline renderer](docs/16-cli-video-rendering.md) processes every selected
+source frame and writes a synthetic MP4, an aggregate JSON report and the requested PNG.
+Use new output names. Add `--start-seconds 16 --seconds 3` to review just three seconds.
 
-## What works now
+## Privacy and limits
 
-- Full visible-body pose driving a clothed, depth-tested low-poly avatar and attached expressive head.
-- Reference-style hair, headphones, hoodie details, cargo pockets and sneaker panels/laces.
-- Optional segmentation contour and anatomical skeleton diagnostics; both start off.
-- Enclosed perspective lab with a vivid green grid; toggle it off for a plain background.
-- Independent blinks/winks, mouth opening, smile, brows, gaze and head pose.
-- Original-resolution face crop for whole-body framing; enlarged head-detail view.
-- Partial-body status when required joints are off-frame or low-confidence; stale tracking clears.
-- IP Webcam MJPEG, explicit local camera devices, video replay, and bounded headless checks.
-- Blender-exported GLB models: skinning, facial morphs, embedded textures, live retargeting,
-  bind/clip previews, mapping profiles and transactional import diagnostics.
-- Separate opt-in raw-input, black skeleton and black face-mesh debug windows; none enters clean output.
+- The camera image never enters the avatar renderer or clean output. Raw input is available
+  only in a separate, explicitly enabled private debug window. Saved gestures can still be
+  recognizable. Keep takes and recordings private unless you intend to share them.
+- Tracking runs locally, but the prebuilt MediaPipe SDK has [usage telemetry](docs/05-validation.md#native-sdk-telemetry-caveat).
+  Local inference is not a guarantee of network silence.
+- This is a prototype, not a full-body scan. Cropping, distance and occlusion affect what
+  the tracker can see. A different virtual camera can't recover a missing observation.
+  The [built-in character](docs/10-reference-avatar.md) is procedural; the [room and shadows](docs/11-perspective-lab.md)
+  are visual cues, not measurements of floor contact.
 
-**Limits:** the built-in avatar is a landmark-posed assembly; imported GLBs can use the supported
-humanoid skinning contract. Neither path reconstructs a human surface. Not every Blender/glTF
-feature is supported, and single-camera pose estimates can be wrong, especially under occlusion.
-Profile faces and distant facial detail can fail. Actual owner-camera qualification remains
-open; synthetic demos and public-fixture results are not presented as that evidence.
-
-**SDK network caveat:** inference runs locally, but the prebuilt MediaPipe SDK has usage telemetry.
-Its maintainer states input data is not uploaded; this is not an independently verified
-network-silence guarantee. See the [validation notes](docs/05-validation.md#native-sdk-telemetry-caveat).
-
-[Engineering docs](docs/README.md) · [Camera guide](docs/01-camera-and-studio.md) ·
-[Validation](docs/05-validation.md) · [TODO index](TODO/00_INDEX.todo) · [Journal](JOURNAL.md) ·
-[Reference avatar](docs/10-reference-avatar.md) ·
-[Perspective lab](docs/11-perspective-lab.md) ·
-[Future Blender/rig direction](docs/07-blender-and-roadmap.md)
+[Engineering docs](docs/README.md) · [Architecture](docs/02-architecture.md) ·
+[Validation](docs/05-validation.md) · [Roadmap](TODO/00_INDEX.todo) ·
+[Development journal](JOURNAL.md) · [Third-party notes](THIRD-PARTY.md)

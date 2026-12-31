@@ -1,0 +1,26 @@
+{
+  "date": "2027-01-01",
+  "kind": "Edited, looping illustrations of scripted poses, not camera inference or a real-time benchmark",
+  "runtime_revision": "f9ee55beed64fc39a3ed24fec5e6292a4fa0c312",
+  "raw_camera_pixels": false,
+  "personal_model_or_recording": false,
+  "frames_per_gif": 84,
+  "frame_duration_ms": 60,
+  "loop_duration_ms": 5040,
+  "motion": "The same periodic demo_observation wave in both GIFs, using t = 1.375 + 1.325 * sin(2*pi*i/84), with scripted head rotations, blink, wink, smile and mouth controls.",
+  "files": {
+    "pose-to-avatar.gif": {
+      "size": [1000, 448],
+      "bytes": 1064872,
+      "sha256": "538c14518f76f17b9212bc0481d24dda6a2374b6efe3f0d77ee1c480a0335043",
+      "source": "src/trickroom/demo.py, debug_views.skeleton, Renderer.render and draw_head. Unmirrored views of the procedural character. The labels, background panels and expression meters were composed for the README."
+    },
+    "one-take-two-cameras.gif": {
+      "size": [1000, 396],
+      "bytes": 2217095,
+      "sha256": "fe244a19ca08f1fd0fe97fbf27dd2c52115e3e67b49f990fcb15a887f94e9d39",
+      "source": "examples/blender/TrickRoom-Conformance.glb with the Godot 4.5.1 stage. Applied image-free Demo packets saved to one temporary TRT1 take. Reopened and sought to i*60 ms; checked identical head transforms across both draws at each cue. Wide fixed, Portrait orbiting once at 39 degrees FOV. Native frames read after rendering, cropped, scaled and paired for the README. No desktop capture."
+    }
+  },
+  "validation": "Fixed palettes with unchanged pixels encoded as transparent deltas. Every frame decoded to the intended opaque, palette-mapped RGB image. Sampled expressions, camera angles, first frames and loop boundary reviewed. The previous tracking-demo.gif remains in the original gallery."
+}

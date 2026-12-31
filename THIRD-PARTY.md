@@ -24,12 +24,15 @@ packages such as sounddevice; their installation is not microphone use.
 The optional public-fixture check uses an official MediaPipe pose asset and the Pixabay fitness
 photo linked by the official Pose tutorial. Their source URLs and SHA256s are recorded in
 `tools\verify_tracking.py`; raw fixtures are local-only and not shipped as project art.
-Documentation images/GIF are newly generated synthetic visuals, not those photographs.
+Documentation images and GIFs use synthetic visuals, not those photographs. The two
+[README animations](docs/images/readme-manifest.json) use the project's own procedural
+character and bundled Blender test rig, with scripted motion.
 
 The reference character revision is guided by the two owner-supplied sheets listed in
 `docs\10-reference-avatar.md`. Private copies/hashes are retained locally; the sheets themselves
 are not bundled, republished or used as pasted runtime textures. Rights beyond owner supply
-were not independently established. No publication was requested.
+were not independently established. Neither the reference sheets nor an external character
+file or recording is included in the README animations.
 
 The repository did not originally specify a project license. This prototype does not invent
 one or publish a release; licensing/release packaging is a later explicit decision.
